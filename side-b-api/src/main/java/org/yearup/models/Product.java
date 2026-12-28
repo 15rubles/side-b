@@ -8,6 +8,12 @@ import java.math.BigDecimal;
 @Table(name = "products")
 public class Product
 {
+    @Version
+    private Long version;
+
+    public Long getVersion() { return version; }
+    public void setVersion(Long version) { this.version = version; }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "product_id")
@@ -144,3 +150,4 @@ public class Product
         this.imageUrl = imageUrl;
     }
 }
+
