@@ -1,13 +1,15 @@
 package org.yearup.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.*;
 import org.yearup.models.User;
 
-@Repository
-public interface UserRepository extends JpaRepository<User, Integer>
-{
-    User findByUsername(String username);
-
+public interface UserRepository extends JpaRepository<User,Integer> {
+    Optional<User> findByUsername(String username);
     boolean existsByUsername(String username);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.id = :id")
+    User lockAccount(int id);
 }
