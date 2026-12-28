@@ -1,0 +1,57 @@
+name: Bootstrap Capstone Project
+
+
+
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create capstone issues (once)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          count=$(gh issue list --state all --label capstone --json number --jq 'length' 2>/dev/null || echo 0)
+          if [ "${count:-0}" -gt 0 ]; then
+            echo "Capstone issues already exist (${count}); nothing to do."
+            exit 0
+          fi
+
+          ensure_label() { gh label create "$1" --color "$2" --description "$3" 2>/dev/null || true; }
+          ensure_label capstone 0E8A16 "Capstone 3 work item"
+          ensure_label bug      D73A4A "A bug to find and fix"
+          ensure_label required 5319E7 "Required for the capstone"
+
+          shopt -s nullglob
+          for f in .github/capstone-issues/*.md; do
+            title=$(sed -n 's/^title:[[:space:]]*//p' "$f" | head -1 | sed 's/^"//; s/"$//')
+            labels=$(sed -n 's/^labels:[[:space:]]*//p' "$f" | head -1)
+
+            awk 'b{print} /^---[[:space:]]*$/{n++; if(n==2){b=1}}' "$f" > /tmp/body.md
+
+            label_args=(--label capstone)
+            IFS=',' read -ra parts <<< "$labels"
+            for l in "${parts[@]}"; do
+              l="$(echo "$l" | xargs)"
+              [ -n "$l" ] && label_args+=(--label "$l")
+            done
+
+            echo "Creating issue: $title"
+            gh issue create --title "$title" --body-file /tmp/body.md "${label_args[@]}"
+          done
+
+          total=$(gh issue list --state all --label capstone --json number --jq 'length')
+          echo "Done. Created ${total} capstone issues."
