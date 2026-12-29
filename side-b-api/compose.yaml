@@ -18,6 +18,12 @@ services:
       retries: 50
   api:
     build: .
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+      start_period: 10s
     depends_on:
       db:
         condition: service_healthy
