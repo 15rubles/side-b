@@ -2,25 +2,30 @@ package org.yearup.controllers;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import java.security.Principal;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
 import java.util.*;
-import java.math.BigDecimal;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 import org.yearup.models.*;
 import org.yearup.service.ShoppingCartService;
 
 @RestController
 @CrossOrigin
 @RequestMapping("/cart")
-@SecurityRequirement(name="bearer")
+@SecurityRequirement(name = "bearer")
 public class ShoppingCartController {
+
     public record Quantity(int quantity) {}
+
     private final ShoppingCartService cart;
 
-    public ShoppingCartController(ShoppingCartService cart) { this.cart = cart; }
+    public ShoppingCartController(ShoppingCartService cart) {
+        this.cart = cart;
+    }
 
     @GetMapping
-    public ShoppingCart show(Principal me) { return cart.getByUserId(Integer.parseInt(me.getName())); }
+    public ShoppingCart show(Principal me) {
+        return cart.getByUserId(Integer.parseInt(me.getName()));
+    }
 
     @PostMapping("/products/{id}")
     @ResponseStatus(HttpStatus.CREATED)
@@ -45,5 +50,7 @@ public class ShoppingCartController {
     }
 
     @DeleteMapping
-    public ShoppingCart clear(Principal me) { return cart.clearCart(Integer.parseInt(me.getName())); }
+    public ShoppingCart clear(Principal me) {
+        return cart.clearCart(Integer.parseInt(me.getName()));
+    }
 }

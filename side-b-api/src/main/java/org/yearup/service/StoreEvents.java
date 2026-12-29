@@ -10,11 +10,15 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @Service
 public class StoreEvents {
+
     private record Change() {}
+
     private final Set<SseEmitter> clients = ConcurrentHashMap.newKeySet();
     private final ApplicationEventPublisher publisher;
 
-    public StoreEvents(ApplicationEventPublisher publisher) { this.publisher = publisher; }
+    public StoreEvents(ApplicationEventPublisher publisher) {
+        this.publisher = publisher;
+    }
 
     public SseEmitter subscribe() {
         var emitter = new SseEmitter(1_800_000L);
@@ -26,7 +30,9 @@ public class StoreEvents {
         return emitter;
     }
 
-    public void changed() { publisher.publishEvent(new Change()); }
+    public void changed() {
+        publisher.publishEvent(new Change());
+    }
 
     @TransactionalEventListener
     public void publish(Change event) {

@@ -7,16 +7,26 @@ import org.yearup.models.Product;
 
 @Repository
 public class InventoryRepository {
+
     private final JdbcTemplate sql;
 
-    public InventoryRepository(JdbcTemplate sql) { this.sql = sql; }
+    public InventoryRepository(JdbcTemplate sql) {
+        this.sql = sql;
+    }
 
     public void log(Product product, int delta, String reason) {
         if (delta == 0) return;
-        sql.update("""
+        sql.update(
+            """
             INSERT INTO inventory_activity(product_id, product_name, delta, remaining, reason)
             VALUES (?,?,?,?,?)
-            """, product.getProductId(), product.getName(), delta, product.getStock(), reason);
+            """,
+            product.getProductId(),
+            product.getName(),
+            delta,
+            product.getStock(),
+            reason
+        );
     }
 
     public List<Integer> wishlist(int user) {
@@ -24,7 +34,11 @@ public class InventoryRepository {
     }
 
     public void save(int user, int product, boolean wanted) {
-        if (wanted) sql.update("INSERT INTO wishlist VALUES (?,?) ON DUPLICATE KEY UPDATE product_id=product_id", user, product);
+        if (wanted) sql.update(
+            "INSERT INTO wishlist VALUES (?,?) ON DUPLICATE KEY UPDATE product_id=product_id",
+            user,
+            product
+        );
         else sql.update("DELETE FROM wishlist WHERE user_id=? AND product_id=?", user, product);
     }
 }

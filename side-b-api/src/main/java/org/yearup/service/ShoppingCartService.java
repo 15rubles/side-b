@@ -1,28 +1,33 @@
 package org.yearup.service;
 
+import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.yearup.repository.*;
-import java.util.*;
-import java.math.BigDecimal;
 import org.yearup.models.*;
+import org.yearup.repository.*;
+
 @Service
 public class ShoppingCartService {
+
     private final ShoppingCartRepository items;
     private final ProductRepository products;
     private final UserRepository users;
 
-    public ShoppingCartService(ShoppingCartRepository items, ProductRepository products, UserRepository users) {
+    public ShoppingCartService(
+        ShoppingCartRepository items,
+        ProductRepository products,
+        UserRepository users
+    ) {
         this.items = items;
         this.products = products;
         this.users = users;
     }
 
-    @Transactional(readOnly=true)
+    @Transactional(readOnly = true)
     public ShoppingCart getByUserId(int user) {
         var cart = new ShoppingCart();
         var rows = items.findByUserId(user);
-        var counts = new HashMap<Integer,Integer>();
+        var counts = new HashMap<Integer, Integer>();
         rows.forEach(row -> counts.put(row.getProductId(), row.getQuantity()));
         for (var product : products.findAllById(counts.keySet())) {
             var line = new ShoppingCartItem();
@@ -36,9 +41,13 @@ public class ShoppingCartService {
     @Transactional
     public ShoppingCart add(int user, List<Integer> ids, boolean setup) {
         users.lockAccount(user);
-        if (setup && (ids.size() != 4 || ids.stream().anyMatch(Objects::isNull) || new HashSet<>(ids).size() != ids.size()
-            || !Setup.compatible(products.findAllById(ids))))
-            throw new IllegalArgumentException("Pick a turntable, an output, an accessory and a vinyl record");
+        if (
+            setup &&
+            (ids.size() != 4 ||
+                ids.stream().anyMatch(Objects::isNull) ||
+                new HashSet<>(ids).size() != ids.size() ||
+                !Setup.compatible(products.findAllById(ids)))
+        ) throw new IllegalArgumentException("Pick a turntable, an output, an accessory and a vinyl record");
         for (int id : ids) {
             var row = items.findByUserIdAndProductId(user, id);
             if (row == null) {
@@ -64,7 +73,9 @@ public class ShoppingCartService {
     private void save(CartItem row, int quantity) {
         var product = products.findById(row.getProductId()).orElseThrow();
         if (quantity < 1 || quantity > 999) throw new IllegalArgumentException("Quantity must be 1 to 999");
-        if (quantity > product.getStock()) throw new IllegalStateException("Only " + product.getStock() + " left");
+        if (quantity > product.getStock()) throw new IllegalStateException(
+            "Only " + product.getStock() + " left"
+        );
         row.setQuantity(quantity);
         items.save(row);
     }

@@ -9,9 +9,12 @@ import org.yearup.view.Account;
 @RestController
 @CrossOrigin
 public class AuthenticationController {
+
     private final UserService users;
 
-    public AuthenticationController(UserService users) { this.users = users; }
+    public AuthenticationController(UserService users) {
+        this.users = users;
+    }
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)

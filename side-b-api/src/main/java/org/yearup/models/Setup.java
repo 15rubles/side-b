@@ -1,10 +1,14 @@
 package org.yearup.models;
 
-import java.util.*;
-import java.math.BigDecimal;
-import org.yearup.models.*;
+import java.util.Collection;
+import java.util.EnumSet;
+
 public enum Setup {
-    TURNTABLE, OUTPUT, ACCESSORY, VINYL, OTHER;
+    TURNTABLE,
+    OUTPUT,
+    ACCESSORY,
+    VINYL,
+    OTHER;
 
     public static Setup type(Product p) {
         if (p.getCategoryId() == 1) return VINYL;

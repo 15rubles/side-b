@@ -21,11 +21,13 @@ import org.springframework.web.cors.*;
 
 @Configuration
 @EnableMethodSecurity
-@SecurityScheme(name="bearer", type=SecuritySchemeType.HTTP, scheme="bearer", bearerFormat="JWT")
+@SecurityScheme(name = "bearer", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class WebSecurityConfig {
+
     @Bean
     SecretKeySpec signingKey(@Value("${JWT_SECRET:}") String secret) {
-        byte[] key = secret.isBlank() ? new SecureRandom().generateSeed(32)
+        byte[] key = secret.isBlank()
+            ? new SecureRandom().generateSeed(32)
             : secret.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         if (key.length < 32) throw new IllegalArgumentException("Use a JWT secret of at least 32 bytes");
         return new SecretKeySpec(key, "HmacSHA256");
@@ -50,23 +52,42 @@ public class WebSecurityConfig {
     SecurityFilterChain security(HttpSecurity http) throws Exception {
         var cors = new CorsConfiguration();
         cors.setAllowedOriginPatterns(List.of("http://localhost:[*]", "http://127.0.0.1:[*]"));
-        cors.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("*"));
         var roles = new JwtGrantedAuthoritiesConverter();
         roles.setAuthoritiesClaimName("roles");
         roles.setAuthorityPrefix("");
         var jwt = new JwtAuthenticationConverter();
         jwt.setJwtGrantedAuthoritiesConverter(roles);
-        return http.csrf(c -> c.disable())
+        return http
+            .csrf(c -> c.disable())
             .cors(c -> c.configurationSource(request -> cors))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a -> a
-                .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ASYNC, jakarta.servlet.DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.POST, "/register", "/login").permitAll()
-                .requestMatchers(HttpMethod.GET, "/products/**", "/categories/**", "/events", "/actuator/health",
-                    "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                .requestMatchers("/admin/**", "/products/**", "/categories/**").hasRole("ADMIN")
-                .anyRequest().authenticated())
+            .authorizeHttpRequests(a ->
+                a
+                    .dispatcherTypeMatchers(
+                        jakarta.servlet.DispatcherType.ASYNC,
+                        jakarta.servlet.DispatcherType.ERROR
+                    )
+                    .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/register", "/login")
+                    .permitAll()
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/products/**",
+                        "/categories/**",
+                        "/events",
+                        "/actuator/health",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html",
+                        "/v3/api-docs/**"
+                    )
+                    .permitAll()
+                    .requestMatchers("/admin/**", "/products/**", "/categories/**")
+                    .hasRole("ADMIN")
+                    .anyRequest()
+                    .authenticated()
+            )
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwt)))
             .build();
     }

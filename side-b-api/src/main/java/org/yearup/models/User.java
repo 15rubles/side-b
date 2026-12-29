@@ -3,14 +3,19 @@ package org.yearup.models;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name="users")
+@Table(name = "users")
 public class User {
-    @Id @GeneratedValue(strategy=GenerationType.IDENTITY)
-    @Column(name="user_id")
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_id")
     private int id;
+
     private String username;
-    @Column(name="hashed_password")
+
+    @Column(name = "hashed_password")
     private String hash;
+
     private String role;
 
     protected User() {}
@@ -21,8 +26,19 @@ public class User {
         this.role = "ROLE_USER";
     }
 
-    public int getId() { return id; }
-    public String getUsername() { return username; }
-    public String getRole() { return role; }
-    public String passwordHash() { return hash; }
+    public int getId() {
+        return id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public String passwordHash() {
+        return hash;
+    }
 }

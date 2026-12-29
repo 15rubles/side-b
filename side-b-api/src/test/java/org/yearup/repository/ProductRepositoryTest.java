@@ -1,33 +1,33 @@
 package org.yearup.repository;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.jdbc.Sql;
 import org.yearup.models.Product;
 
-import java.math.BigDecimal;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-@DataJpaTest(properties={"spring.flyway.enabled=false","spring.jpa.hibernate.ddl-auto=create-drop"})
+@DataJpaTest(properties = { "spring.flyway.enabled=false", "spring.jpa.hibernate.ddl-auto=create-drop" })
 @Sql(scripts = "classpath:test-insert-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-class ProductRepositoryTest
-{
+class ProductRepositoryTest {
+
     @Autowired
     private ProductRepository productRepository;
 
     @Test
-    public void getById_shouldReturn_theCorrectProduct()
-    {
-
+    public void getById_shouldReturn_theCorrectProduct() {
         int productId = 1;
 
         Product actual = productRepository.findById(productId).orElse(null);
 
         assertNotNull(actual, "Because product 1 should exist in the test database.");
-        assertEquals(new BigDecimal("499.99"), actual.getPrice(), "Because I tried to get product 1 from the database.");
+        assertEquals(
+            new BigDecimal("499.99"),
+            actual.getPrice(),
+            "Because I tried to get product 1 from the database."
+        );
     }
 }
-
