@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 @Table(name = "products")
 public class Product
 {
+    public Setup getSetupType() { return Setup.type(this); }
+
     @Version
     private Long version;
 
@@ -150,4 +152,5 @@ public class Product
         this.imageUrl = imageUrl;
     }
 }
+
 
