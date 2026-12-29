@@ -7,7 +7,7 @@ services:
     depends_on:
       - api
     ports:
-      - "127.0.0.1:3000:80"
+      - "127.0.0.1:${SHOP_PORT:-3000}:80"
   desk:
     build: .
     environment:
@@ -15,4 +15,4 @@ services:
     depends_on:
       - api
     ports:
-      - "127.0.0.1:3001:80"
+      - "127.0.0.1:${DESK_PORT:-3001}:80"
