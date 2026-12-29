@@ -83,7 +83,7 @@ export function Auth({admin=false,done}:{admin?:boolean;done?:()=>void}){
  }
  return <form className="auth stack" onSubmit={submit}>
  <div className="eyebrow">{admin?'Staff access':'Your collection'}</div><h2>{admin?'Store desk':signup?'Create account':'Welcome back'}</h2>
- <label>Username<input name="username" required autoComplete="username" pattern="[a-zA-Z0-9._\\-]{2,50}" /></label>
+ <label>Username<input name="username" required autoComplete="username" pattern={'[a-zA-Z0-9._\\-]{2,50}'} /></label>
  <label>Password<input type="password" name="password" required minLength={6} maxLength={72} autoComplete={signup?'new-password':'current-password'}/></label>
  {signup&&<label>Confirm password<input name="confirmPassword" type="password" required autoComplete="new-password"/></label>}
  {error&&<p role="alert">{error}</p>}
