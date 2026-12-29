@@ -48,7 +48,7 @@ function Storefront(){
  <nav>{[['/','Discover'],['/category/1','Vinyl'],['/category/2','CDs'],['/category/3','Equipment'],['/setup','Build a setup']].map(([to,name])=><Link key={to} to={to} className={pathname===to?'current':''}>{name}{to==='/setup'&&<ArrowUpRight size={15}/>}</Link>)}</nav>
  <div className="row navtools">
  <form role="search" key={search} className="search row" onSubmit={e=>{e.preventDefault();nav('/catalog?q='+encodeURIComponent(String(new FormData(e.currentTarget).get('q')||'')))}}>
- <button aria-label="Search"><Search size={19}/></button>
+ <button aria-label="Search" onClick={e=>{const input=e.currentTarget.form?.querySelector("input");if(innerWidth<=620&&input&&!input.value){e.preventDefault();input.focus()}}}><Search size={19}/></button>
  <input name="q" aria-label="Search records" defaultValue={new URLSearchParams(search).get('q')||''} placeholder="Search the store"/>
  </form>
  <Link className="icon savedlink" to="/wishlist" aria-label="Wishlist"><Heart size={22}/>{saved.length>0&&<i/>}</Link>

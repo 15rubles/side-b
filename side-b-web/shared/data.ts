@@ -3,7 +3,7 @@ export type Category={categoryId:number;name:string;description:string}
 export type Profile={userId:number;firstName:string;lastName:string;phone:string;email:string;address:string;city:string;state:string;zip:string}
 export type Cart={items:Record<string,{product:Product;quantity:number;lineTotal:number}>;total:number}
 export type Quote={subtotal:number;discount:number;shippingAmount:number;total:number;promo:string}
-export type Order=Quote & Pick<Profile,'address'|'city'|'state'|'zip'> & {orderId:number;customer:string;date:string;status:string;items:{productId:number;name:string;imageUrl:string;salesPrice:number;quantity:number}[];history:{status:string;changedAt:string}[]}
+export type Order=Quote & Pick<Profile,'address'|'city'|'state'|'zip'> & {orderId:number;userId:number;customer:string;date:string;status:string;items:{productId:number;name:string;imageUrl:string;salesPrice:number;quantity:number}[];history:{status:string;changedAt:string}[]}
 export type Session={token:string;user:{username:string;id:number;authorities:{name:string}[]}}
 export const money=(v:number)=>v.toLocaleString('en-US',{style:'currency',currency:'USD'})
 export const statuses=['PLACED','PROCESSING','PACKED','SHIPPED','DELIVERED']
