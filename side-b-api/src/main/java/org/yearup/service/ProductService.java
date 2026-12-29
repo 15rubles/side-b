@@ -73,7 +73,9 @@ public class ProductService {
     @Transactional
     public void delete(int id) {
         var product = products.lockById(id).orElseThrow();
+        int removed = product.getStock();
         product.setStock(0);
+        inventory.log(product, -removed, "Product removed");
         products.delete(product);
         events.changed();
     }

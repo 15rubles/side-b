@@ -36,7 +36,7 @@ public class ShoppingCartService {
     @Transactional
     public ShoppingCart add(int user, List<Integer> ids, boolean setup) {
         users.lockAccount(user);
-        if (setup && (ids.size() != 4 || ids.contains(null) || new HashSet<>(ids).size() != ids.size()
+        if (setup && (ids.size() != 4 || ids.stream().anyMatch(Objects::isNull) || new HashSet<>(ids).size() != ids.size()
             || !Setup.compatible(products.findAllById(ids))))
             throw new IllegalArgumentException("Pick a turntable, an output, an accessory and a vinyl record");
         for (int id : ids) {
