@@ -1,36 +1,49 @@
 package org.yearup.controllers;
 
-import org.yearup.models.ShoppingCart;
-import org.yearup.models.User;
-import org.yearup.service.ShoppingCartService;
-import org.yearup.service.UserService;
-
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import java.security.Principal;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import java.util.*;
+import java.math.BigDecimal;
+import org.yearup.models.*;
+import org.yearup.service.ShoppingCartService;
 
+@RestController
+@CrossOrigin
+@RequestMapping("/cart")
+@SecurityRequirement(name="bearer")
+public class ShoppingCartController {
+    public record Quantity(int quantity) {}
+    private final ShoppingCartService cart;
 
-public class ShoppingCartController
-{
+    public ShoppingCartController(ShoppingCartService cart) { this.cart = cart; }
 
-    private ShoppingCartService shoppingCartService;
-    private UserService userService;
+    @GetMapping
+    public ShoppingCart show(Principal me) { return cart.getByUserId(Integer.parseInt(me.getName())); }
 
-    public ShoppingCart getCart(Principal principal)
-    {
-
-        String userName = principal.getName();
-
-        User user = userService.getByUserName(userName);
-        int userId = user.getId();
-
-        return null;
+    @PostMapping("/products/{id}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ShoppingCart add(Principal me, @PathVariable int id) {
+        return cart.add(Integer.parseInt(me.getName()), List.of(id), false);
     }
 
+    @PostMapping("/setup")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ShoppingCart setup(Principal me, @RequestBody List<Integer> ids) {
+        return cart.add(Integer.parseInt(me.getName()), ids, true);
+    }
 
+    @PutMapping("/products/{id}")
+    public ShoppingCart update(Principal me, @PathVariable int id, @RequestBody Quantity input) {
+        return cart.update(Integer.parseInt(me.getName()), id, input.quantity());
+    }
 
+    @DeleteMapping("/products/{id}")
+    public ShoppingCart remove(Principal me, @PathVariable int id) {
+        return cart.update(Integer.parseInt(me.getName()), id, 0);
+    }
 
-
-
-
-
-
+    @DeleteMapping
+    public ShoppingCart clear(Principal me) { return cart.clearCart(Integer.parseInt(me.getName())); }
 }

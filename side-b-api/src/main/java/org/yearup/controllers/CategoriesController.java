@@ -1,63 +1,45 @@
 package org.yearup.controllers;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.yearup.models.Category;
-import org.yearup.models.Product;
-import org.yearup.service.CategoryService;
-import org.yearup.service.ProductService;
-
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.yearup.models.*;
+import org.yearup.service.*;
 
+@RestController
+@CrossOrigin
+@RequestMapping("/categories")
+public class CategoriesController {
+    private final CategoryService categories;
+    private final ProductService products;
 
-
-
-public class CategoriesController
-{
-    private CategoryService categoryService;
-    private ProductService productService;
-
-
-    public List<Category> getAll()
-    {
-
-        return null;
+    public CategoriesController(CategoryService categories, ProductService products) {
+        this.categories = categories;
+        this.products = products;
     }
 
-    public Category getById(@PathVariable int id)
-    {
+    @GetMapping
+    public List<Category> all() { return categories.getAllCategories(); }
 
-        return null;
+    @GetMapping("/{id}")
+    public Category get(@PathVariable int id) { return categories.getById(id); }
+
+    @GetMapping("/{id}/products")
+    public List<Product> products(@PathVariable int id) {
+        categories.getById(id);
+        return products.listByCategoryId(id);
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Category create(@RequestBody Category category) { return categories.create(category); }
 
-    @GetMapping("{categoryId}/products")
-    public List<Product> getProductsById(@PathVariable int categoryId)
-    {
-
-        return null;
+    @PutMapping("/{id}")
+    public Category update(@PathVariable int id, @RequestBody Category category) {
+        return categories.update(id, category);
     }
 
-
-    public ResponseEntity<Category> addCategory(@RequestBody Category category)
-    {
-
-        return null;
-    }
-
-
-    public Category updateCategory(@PathVariable int id, @RequestBody Category category)
-    {
-
-        return null;
-    }
-
-
-    public ResponseEntity<Void> deleteCategory(@PathVariable int id)
-    {
-
-        return null;
-    }
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable int id) { categories.delete(id); }
 }

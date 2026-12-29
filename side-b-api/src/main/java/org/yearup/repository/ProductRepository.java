@@ -1,13 +1,14 @@
 package org.yearup.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import jakarta.persistence.LockModeType;
+import java.util.*;
+import org.springframework.data.jpa.repository.*;
 import org.yearup.models.Product;
 
-import java.util.List;
-
-@Repository
-public interface ProductRepository extends JpaRepository<Product, Integer>
-{
+public interface ProductRepository extends JpaRepository<Product,Integer> {
     List<Product> findByCategoryId(int categoryId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Product p where p.productId = :id")
+    Optional<Product> lockById(int id);
 }
