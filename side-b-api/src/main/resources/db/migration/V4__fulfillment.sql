@@ -1,0 +1,29 @@
+ALTER TABLE orders
+    ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'PLACED',
+    ADD COLUMN subtotal DECIMAL(14,2) NOT NULL DEFAULT 0,
+    ADD COLUMN discount DECIMAL(14,2) NOT NULL DEFAULT 0,
+    ADD COLUMN total DECIMAL(14,2) NOT NULL DEFAULT 0,
+    ADD COLUMN promo VARCHAR(32) NOT NULL DEFAULT '',
+    ADD COLUMN customer VARCHAR(120) NOT NULL DEFAULT '',
+    ADD COLUMN request_key VARCHAR(80),
+    ADD CONSTRAINT checkout_once UNIQUE(user_id, request_key);
+ALTER TABLE order_line_items
+    ADD COLUMN product_name VARCHAR(100) NOT NULL,
+    ADD COLUMN image_url VARCHAR(200);
+CREATE TABLE order_history (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT NOT NULL,
+    actor_id INT NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (actor_id) REFERENCES users(user_id)
+);
+CREATE TABLE promotions (
+    code VARCHAR(32) PRIMARY KEY,
+    kind VARCHAR(20) NOT NULL,
+    percent INT NOT NULL,
+    active BOOLEAN NOT NULL DEFAULT TRUE
+);
+INSERT INTO promotions (code,kind,percent) VALUES
+    ('WELCOME10','ALL',10), ('VINYL15','VINYL',15), ('FREESHIP','SHIPPING',0), ('BUNDLE20','BUNDLE',20);
