@@ -1,22 +1,27 @@
 package org.yearup.controllers;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import java.security.Principal;
 import java.util.List;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.web.bind.annotation.*;
 import org.yearup.service.ProductService;
 
 @RestController
 @CrossOrigin
 @RequestMapping("/wishlist")
-@SecurityRequirement(name="bearer")
+@SecurityRequirement(name = "bearer")
 public class WishlistController {
+
     private final ProductService products;
 
-    public WishlistController(ProductService products) { this.products = products; }
+    public WishlistController(ProductService products) {
+        this.products = products;
+    }
 
     @GetMapping
-    public List<Integer> list(Principal me) { return products.wishlist(Integer.parseInt(me.getName())); }
+    public List<Integer> list(Principal me) {
+        return products.wishlist(Integer.parseInt(me.getName()));
+    }
 
     @PutMapping("/{id}")
     public List<Integer> add(Principal me, @PathVariable int id) {

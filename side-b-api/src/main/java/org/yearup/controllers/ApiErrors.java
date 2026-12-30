@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestControllerAdvice
 public class ApiErrors {
+
     @ExceptionHandler(NoSuchElementException.class)
     ProblemDetail missing() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Resource not found");

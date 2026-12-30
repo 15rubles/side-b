@@ -1,18 +1,44 @@
 package org.yearup.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import java.math.BigDecimal;
 import java.util.*;
 import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 import org.yearup.models.Product;
 import org.yearup.repository.*;
 
 class ProductServiceTest {
+
     final ProductRepository repo = mock(ProductRepository.class);
-    final ProductService service = new ProductService(repo, mock(InventoryRepository.class), mock(StoreEvents.class));
-    final Product record = new Product(3, "Led Zeppelin IV", new BigDecimal("32.99"), 1, "", "Rock", 25, false, "iv.jpg");
-    final Product cd = new Product(4, "Kind of Blue", new BigDecimal("16.99"), 2, "", "Jazz", 40, true, "jazz.jpg");
+    final ProductService service = new ProductService(
+        repo,
+        mock(InventoryRepository.class),
+        mock(StoreEvents.class)
+    );
+    final Product record = new Product(
+        3,
+        "Led Zeppelin IV",
+        new BigDecimal("32.99"),
+        1,
+        "",
+        "Rock",
+        25,
+        false,
+        "iv.jpg"
+    );
+    final Product cd = new Product(
+        4,
+        "Kind of Blue",
+        new BigDecimal("16.99"),
+        2,
+        "",
+        "Jazz",
+        40,
+        true,
+        "jazz.jpg"
+    );
 
     @BeforeEach
     void setup() {
@@ -24,14 +50,14 @@ class ProductServiceTest {
 
     @Test
     void searchIncludesUnfeaturedRecords() {
-        assertEquals(List.of(record, cd), service.search(null,null,null,null));
+        assertEquals(List.of(record, cd), service.search(null, null, null, null));
     }
 
     @Test
     void filtersCombineAndIncludeBothPriceBoundaries() {
-        assertEquals(List.of(record), service.search(1,record.getPrice(),record.getPrice(),"rock"));
-        assertTrue(service.search(1,null,cd.getPrice(),null).isEmpty());
-        assertEquals(List.of(cd), service.search(null,null,null,"JAZZ"));
+        assertEquals(List.of(record), service.search(1, record.getPrice(), record.getPrice(), "rock"));
+        assertTrue(service.search(1, null, cd.getPrice(), null).isEmpty());
+        assertEquals(List.of(cd), service.search(null, null, null, "JAZZ"));
     }
 
     @Test
@@ -47,7 +73,7 @@ class ProductServiceTest {
     void staleInventoryCannotOverwriteANewerEdit() {
         record.setVersion(7L);
         cd.setVersion(5L);
-        assertThrows(IllegalStateException.class, () -> service.update(3,cd));
+        assertThrows(IllegalStateException.class, () -> service.update(3, cd));
         assertEquals(25, record.getStock());
     }
 }
