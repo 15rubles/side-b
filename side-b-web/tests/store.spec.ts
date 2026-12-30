@@ -20,11 +20,33 @@ async function sign(page: Page, username: string) {
 }
 test('catalog, filters and mobile layout', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Currents' })).toBeVisible()
+  const title = page.locator('.feature h1')
+  const cards = page.locator('.card-title a')
+  await expect(title).toHaveText('Партизан')
+  await expect(cards.first()).toHaveText('Партизан')
+  await expect(cards.nth(1)).toHaveText('Сукины дети')
+  await expect(cards.nth(11)).toHaveText('Finally Rich')
+  await expect(page.getByRole('link', { name: 'Shop record' })).toHaveAttribute(
+    'href',
+    (await cards.first().getAttribute('href'))!,
+  )
   await screen(page, 'store')
   await page.getByLabel('Next record').click()
-  await expect(page.getByRole('heading', { name: 'Rumours' })).toBeVisible()
+  await expect(title).toHaveText('Сукины дети')
+  await expect(page.getByRole('link', { name: 'Shop record' })).toHaveAttribute(
+    'href',
+    (await cards.nth(1).getAttribute('href'))!,
+  )
+  await page.getByLabel('Next record').click()
+  await expect(title).toHaveText('Currents')
+  await page.getByLabel('Next record').click()
+  await expect(title).toHaveText('Rumours')
+  await page.getByLabel('Sort by').selectOption('featured')
+  await expect(cards.first()).toHaveText('Партизан')
+  await expect(cards.nth(1)).toHaveText('Сукины дети')
   await page.getByRole('link', { name: 'Vinyl', exact: true }).click()
+  await expect(cards.first()).toHaveText('Партизан')
+  await expect(cards.nth(1)).toHaveText('Сукины дети')
   await page.getByRole('button', { name: 'Filters' }).click()
   await page.getByLabel('Genre or finish').selectOption('Rock')
   await expect(page.locator('.product')).toHaveCount(9)
@@ -33,7 +55,7 @@ test('catalog, filters and mobile layout', async ({ page }) => {
   await expect(page.locator('.product')).toHaveCount(2)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/')
-  await expect(page.getByRole('heading', { name: 'Currents' })).toBeVisible()
+  await expect(title).toHaveText('Партизан')
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   await screen(page, 'mobile')
   await page.getByLabel('Search', { exact: true }).first().click()

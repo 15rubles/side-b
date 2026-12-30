@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import '@fontsource-variable/manrope'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   ArrowRight,
@@ -17,23 +18,23 @@ import { type Product, info, money, filterCatalog } from '../shared/data'
 import type { Actions } from './main'
 
 const issues = [
-  { id: 20, artist: 'Tame Impala', title: 'Currents', year: '2015', tint: '#e9def6', label: '#ff6741' },
-  { id: 5, artist: 'Fleetwood Mac', title: 'Rumours', year: '1977', tint: '#f4e4c4', label: '#ef5128' },
-  {
-    id: 4,
-    artist: 'Miles Davis',
-    title: 'Kind of Blue',
-    year: '1959',
-    tint: '#d4e4ed',
-    label: '#6ab5df',
-  },
+  { cover: 'husky-partizan', year: '2025', tint: '#f6d3cb', label: '#fc2018' },
+  { cover: '1klas-sukiny-deti', year: '2004', tint: '#e5d7c1', label: '#df9b53' },
+  { cover: 'currents', year: '2015', tint: '#e9def6', label: '#ff6741' },
+  { cover: 'rumours', year: '1977', tint: '#f4e4c4', label: '#ef5128' },
+  { cover: 'kind-of-blue', year: '1959', tint: '#d4e4ed', label: '#6ab5df' },
 ]
+const sleeve = (cover: string) => cover + '-vinyl.jpg'
+
 function Feature({ products }: { products: Product[] }) {
   const [slide, setSlide] = useState(0)
-  const available = issues.filter((i) => products.some((p) => p.productId === i.id))
+  const available = issues.flatMap((issue) => {
+    const product = products.find((p) => p.categoryId === 1 && p.imageUrl === sleeve(issue.cover))
+    return product ? [{ ...issue, product }] : []
+  })
   const issue = available[slide % available.length]
   if (!issue) return null
-  const product = products.find((p) => p.productId === issue.id)!
+  const { product } = issue
   const { title, artist } = info(product)
   const to = '/product/' + product.productId
   return (
@@ -41,12 +42,14 @@ function Feature({ products }: { products: Product[] }) {
       className="feature"
       style={{ '--wash': issue.tint, '--label': issue.label } as CSSProperties}
     >
-      <div className="feature-copy" key={issue.id}>
+      <div className="feature-copy" key={issue.cover}>
         <div className="eyebrow row">
           <span className="dot" />
           Record of the week
         </div>
-        <h1 className={title.length > 12 ? 'long-title' : ''}>{title}</h1>
+        <h1 lang={/[а-яё]/i.test(title) ? 'ru' : undefined} className={title.length > 12 ? 'long-title' : ''}>
+          {title}
+        </h1>
         <p>
           {artist} <span>·</span> {issue.year}
         </p>
@@ -54,7 +57,7 @@ function Feature({ products }: { products: Product[] }) {
           Shop record <ArrowUpRight size={19} />
         </Link>
       </div>
-      <Link to={to} className="display-art" aria-label={'View ' + title} key={'art' + issue.id}>
+      <Link to={to} className="display-art" aria-label={'View ' + title} key={'art' + issue.cover}>
         <div className="disc">
           <div className="disc-label">
             <b>SIDE B</b>
@@ -81,10 +84,10 @@ function Feature({ products }: { products: Product[] }) {
         </button>
         {available.map((i, n) => (
           <button
-            key={i.id}
+            key={i.cover}
             onClick={() => setSlide(n)}
             aria-label={'Slide ' + (n + 1)}
-            className={i.id === issue.id ? 'dash active' : 'dash'}
+            className={i === issue ? 'dash active' : 'dash'}
           />
         ))}
       </div>
@@ -141,7 +144,34 @@ function Card({ p, actions }: { p: Product; actions: Actions }) {
     </article>
   )
 }
-const picks = [4, 18, 1, 5, 8, 15, 9, 16, 7, 11, 20, 2]
+const picks = new Map(
+  [
+    'husky-partizan',
+    '1klas-sukiny-deti',
+    'temny-princ-militantum',
+    'soda-luv-native-strangers',
+    'kai-angel-damage',
+    'saluki-wild-east',
+    'unnv-chern',
+    'bushido-zho-sweet-and-tearz',
+    'heronwater-1000-bars',
+    'slava-kpss-gorgorod-2',
+    'dzhon-garik-prestizh',
+    'chief-keef-finally-rich',
+    'kind-of-blue',
+    'parquet-courts',
+    'abbey-road',
+    'rumours',
+    'night-opera',
+    'balloonerism',
+    'folsom-prison',
+    'ok-computer',
+    'legend',
+    'ziggy-stardust',
+    'currents',
+    'atom-heart-mother',
+  ].map((cover, index) => [sleeve(cover), index]),
+)
 export function Catalog(props: Actions & { wishlist?: boolean }) {
   const { id } = useParams(),
     [params] = useSearchParams()
@@ -167,15 +197,14 @@ export function Catalog(props: Actions & { wishlist?: boolean }) {
     ),
   ].sort()
   const found = filterCatalog(catalog, cat, q, genre, min, max, sort)
-  const rank = (p: Product) =>
-    picks.includes(p.productId) ? picks.indexOf(p.productId) : p.productId + 100
+  const rank = (p: Product) => picks.get(p.imageUrl) ?? picks.size + p.productId
   if (sort === 'popular')
     found.sort(
       (a, b) =>
         (popular.includes(a.productId) ? popular.indexOf(a.productId) : 1e6) -
         (popular.includes(b.productId) ? popular.indexOf(b.productId) : 1e6),
     )
-  if (sort === 'curated') found.sort((a, b) => rank(a) - rank(b))
+  if (sort === 'curated' || sort === 'featured') found.sort((a, b) => rank(a) - rank(b))
   const paging = Math.min(page, Math.max(1, Math.ceil(found.length / 15)))
   const name = props.wishlist
     ? 'Wishlist'
