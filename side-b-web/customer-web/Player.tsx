@@ -102,7 +102,7 @@ function clock(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
 }
 
-const finishes = ['Console', 'Walnut', 'Graphite', 'Silver'] as const
+const finishes = ['Console', 'Graphite', 'Silver'] as const
 export type Finish = (typeof finishes)[number]
 
 function savedFinish(): Finish {

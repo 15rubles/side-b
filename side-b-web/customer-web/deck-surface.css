@@ -16,8 +16,8 @@
   grid-column: 1/-1;
   position: relative;
   width: 100%;
-  aspect-ratio: 10/7;
-  max-width: calc((100dvh - 202px) * 10 / 7);
+  aspect-ratio: 1;
+  max-width: calc(100dvh - 202px);
   justify-self: center;
   isolation: isolate;
   margin-bottom: clamp(6px, 2.8vh, 36px);
@@ -122,65 +122,21 @@
 .deck-stage[data-dragging='true'] .disc-grip {
   cursor: grabbing;
 }
-.deck-stage[data-mode='fallback'] .disc-grip {
-  left: 42.0153%;
-  top: 46.0149%;
-  width: 53.5484%;
-  height: 48.1416%;
-  --tilt: 0.62932;
-  --yaw: -16deg;
-  --label-size: 32.53%;
+.deck-stage[data-playable='false'] .disc-grip,
+.deck-stage[data-playable='false'] [data-grab] {
+  pointer-events: none;
 }
-.deck-stage[data-mode='fallback'][data-top='true'] .disc-grip {
-  left: 40.9958%;
-  top: 50%;
-  width: 58.0465%;
-  height: 82.9235%;
-  --tilt: 1;
-  --yaw: 0deg;
-}
-.deck-stage[data-mode='fallback'][data-cd='true'] .disc-grip {
-  width: 48.2258%;
-  height: 43.3564%;
-  --label-size: 44.15%;
-}
-.deck-stage[data-mode='fallback'][data-cd='true'][data-top='true'] .disc-grip {
-  width: 52.2768%;
-  height: 74.6811%;
+.deck-stage[data-mode='loading'] .disc-grip {
+  visibility: hidden;
 }
 .press-label {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: var(--label-size, 36%);
+  width: calc(var(--label-size, 36%) * 1.023);
   aspect-ratio: 1;
   transform: translate(-50%, -50%) scaleY(var(--tilt, 1));
-  mask-image: radial-gradient(circle closest-side, transparent 11%, #000 12%);
   pointer-events: none;
-}
-.deck-stage[data-cd='true'] .press-label {
-  mask-image: radial-gradient(circle closest-side, transparent 26%, #000 27%);
-}
-.player-panel[data-finish='Console'] .deck-stage[data-cd='false'] .disc-grip::after {
-  position: absolute;
-  content: '';
-  pointer-events: none;
-  left: 50%;
-  top: 50%;
-  width: 2.1%;
-  aspect-ratio: 0.72;
-  border-radius: 55% 55% 43% 43%;
-  transform: translate(-50%, -67%);
-  background: linear-gradient(
-    78deg,
-    #3a2b16,
-    #ded8c7 18%,
-    #8d9696 39%,
-    #ffffff 61%,
-    #b7a175 82%,
-    #644526
-  );
-  box-shadow: 1px 2px 3px #1e100b99;
 }
 .disc-grip img,
 .disc-grip .paper {
@@ -243,7 +199,7 @@
     display: none;
   }
   .deck-stage {
-    max-width: calc((100dvh - 134px) * 10 / 7);
+    max-width: calc(100dvh - 134px);
   }
 }
 @media (max-width: 740px) and (orientation: portrait) {
@@ -252,7 +208,7 @@
     align-self: center;
   }
   .deck-stage {
-    max-width: min(510px, calc((100dvh - 369px) * 10 / 7));
+    max-width: min(510px, calc(100dvh - 369px));
     margin-bottom: 4px;
   }
   .deck-view,
@@ -262,12 +218,12 @@
 }
 @media (max-width: 740px) and (max-height: 670px) and (orientation: portrait) {
   .deck-stage {
-    max-width: calc((100dvh - 310px) * 10 / 7);
+    max-width: calc(100dvh - 310px);
   }
 }
 @media (orientation: landscape) and (max-height: 420px) {
   .deck-stage {
-    max-width: calc((100dvh - 105px) * 10 / 7);
+    max-width: calc(100dvh - 105px);
     margin-bottom: 2px;
   }
   .deck-view,

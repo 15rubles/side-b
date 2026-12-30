@@ -108,12 +108,6 @@ dialog.player-panel {
 .deck-finishes [data-swatch='Console'] i {
   background: linear-gradient(125deg, #3d220b, #e7a557 32%, #96511a 60%, #17160e 62%);
 }
-.player-panel[data-finish='Walnut'] {
-  --accent: #eeaa60;
-  background:
-    radial-gradient(ellipse at 24% 34%, #835435 0%, #462d1c 28%, transparent 61%),
-    linear-gradient(136deg, #24150d, #130e0b 80%);
-}
 .player-panel[data-finish='Graphite'] {
   --accent: #b4d1ef;
   background: radial-gradient(ellipse at 23% 30%, #415365, #1c2128 49%, #0d1014 78%);
@@ -151,9 +145,6 @@ dialog.player-panel {
     0 0 0 1px #9996,
     inset 0 0 2px #17151580;
   background: linear-gradient(125deg, #9d9b99, #f9f5e9, #91908e);
-}
-.deck-finishes [data-swatch='Walnut'] i {
-  background: repeating-linear-gradient(155deg, #ac663b, #66351d 3px, #854a2b 5px);
 }
 .deck-finishes [data-swatch='Graphite'] i {
   background: linear-gradient(145deg, #121319, #595e61, #1b1c26);
@@ -265,7 +256,7 @@ dialog.player-panel {
   }
   .player-panel[data-finish='Console'] .deck-stage {
     width: 110%;
-    max-width: min(110%, calc((100dvh - 199px) * 10 / 7));
+    max-width: min(110%, calc(100dvh - 199px));
   }
 }
 .player-album .art {

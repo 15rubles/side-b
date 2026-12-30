@@ -1,5 +1,14 @@
 import { useRef, useState, type Dispatch, type SetStateAction, type PointerEvent } from 'react'
-import { clamp, modes, defaultView, projectDeck, type Part, type Settings, type View } from './hardware'
+import {
+  clamp,
+  modes,
+  defaultView,
+  projectDeck,
+  turnDeck,
+  type Part,
+  type Settings,
+  type View,
+} from './hardware'
 import { turnDelta } from './useDiscMotion'
 import type { Finish } from './Player'
 
@@ -37,7 +46,7 @@ export function useHardware(props: HardwareProps, cd: boolean, ready: boolean) {
   const [hint, show] = useState<Part | 'body' | null>(null)
   const grip = useRef<Grip | null>(null)
   const previous = useRef(0.48)
-  const overhead = view.tilt === 90
+  const overhead = view.tilt === 90 && view.yaw === 0
   const title = (part: Part) => (part === 'needle' && cd ? 'Pickup' : modes[part])
   function value(part: Part | 'body') {
     if (part === 'needle') return progress
@@ -134,10 +143,7 @@ export function useHardware(props: HardwareProps, cd: boolean, ready: boolean) {
     g.moved = true
     const b = e.currentTarget.getBoundingClientRect()
     if (part === 'body') {
-      setView({
-        yaw: g.view.yaw - (dx / b.width) * 270,
-        tilt: clamp(g.view.tilt + (dy / b.height) * 100, 18, 89.9),
-      })
+      setView(turnDeck(g.view, dx / b.width, dy / b.height))
       return
     }
     if (part === 'pitch' || part === 'needle') {

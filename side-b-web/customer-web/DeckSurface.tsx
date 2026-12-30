@@ -132,6 +132,15 @@ export function DeckSurface(props: Props) {
         data-top={overhead}
         {...stageProps}
       >
+        <div ref={discRef} {...discProps} className="disc-grip">
+          <div className="press-label">
+            {finish === 'Console' && !cd ? (
+              <Pressing product={product} />
+            ) : (
+              <img src={cover} alt="" draggable={false} />
+            )}
+          </div>
+        </div>
         {mode === 'fallback' && (
           <img
             className="deck-static"
@@ -147,15 +156,6 @@ export function DeckSurface(props: Props) {
           />
         )}
         <canvas ref={canvas} aria-hidden="true" />
-        <div ref={discRef} {...discProps} className="disc-grip">
-          <div className="press-label">
-            {finish === 'Console' && !cd ? (
-              <Pressing product={product} />
-            ) : (
-              <img src={cover} alt="" draggable={false} />
-            )}
-          </div>
-        </div>
         <span data-grab="pitch" aria-hidden="true" />
         <span data-grab="needle" aria-hidden="true" />
         {buttons.map((button) => (

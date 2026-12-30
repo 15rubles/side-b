@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { positionControls, normalView, type View, type Settings } from './hardware'
+import { positionControls, normalView, wrapAngle, type View, type Settings } from './hardware'
 import type { Finish } from './Player'
 
 function paint(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) {
@@ -14,14 +14,14 @@ function paint(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => vo
   return map
 }
 
-function walnut(honey = false) {
+function woodGrain() {
   return paint(1536, 512, (c) => {
     let seed = 71
     const random = () => {
       seed = (seed * 16807) % 2147483647
       return seed / 2147483647
     }
-    c.fillStyle = honey ? '#975320' : '#8b4825'
+    c.fillStyle = '#975320'
     c.fillRect(0, 0, 1536, 512)
     for (let i = 0; i < 4400; i++) {
       const y = random() * 590 - 40
@@ -29,7 +29,7 @@ function walnut(honey = false) {
       const end = i < 800 ? 1540 : start + random() * 263
       c.lineWidth = i < 240 ? 3 + random() * 8 : 0.45 + random() * 1.8
       c.strokeStyle = random() > 0.5 ? '#ffc375' : '#240b03'
-      c.globalAlpha = random() * (honey ? (i < 240 ? 0.08 : 0.19) : 0.23)
+      c.globalAlpha = random() * (i < 240 ? 0.08 : 0.19)
       c.beginPath()
       for (let x = start; x <= end; x += 9) {
         const wave = 7 * Math.sin(x * 0.004 + y * 0.037) + 2 * Math.sin(x * 0.013 + y * 0.058)
@@ -37,39 +37,6 @@ function walnut(honey = false) {
         c.lineTo(x, y + wave + burl + random() * 0.85)
       }
       c.stroke()
-    }
-  })
-}
-
-function meters() {
-  return paint(768, 174, (c) => {
-    c.fillStyle = '#15130e'
-    c.fillRect(0, 0, 768, 174)
-    for (const x of [199, 569]) {
-      const light = c.createRadialGradient(x, 130, 30, x, 130, 205)
-      light.addColorStop(0, '#ffdf99')
-      light.addColorStop(0.78, '#eaa958')
-      light.addColorStop(1, '#965127')
-      c.fillStyle = light
-      c.fillRect(x - 172, 17, 344, 140)
-      c.save()
-      c.beginPath()
-      c.rect(x - 172, 17, 344, 140)
-      c.clip()
-      c.translate(x, 234)
-      for (let i = 0; i <= 32; i++) {
-        c.save()
-        c.rotate((i - 16) * 0.048)
-        c.fillStyle = i > 23 ? '#b03318' : '#241c14'
-        c.fillRect(-1.7, -197, 3.4, i % 4 ? 10 : 21)
-        c.restore()
-      }
-      c.fillStyle = '#332718'
-      c.font = 'bold 21px serif'
-      c.fillText('VU', -15, -110)
-      c.rotate(x < 300 ? -0.34 : 0.17)
-      c.fillRect(-2, -204, 4, 207)
-      c.restore()
     }
   })
 }
@@ -278,7 +245,7 @@ export function createDeck(canvas: HTMLCanvasElement, control: HTMLDivElement, c
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   const world = new T.Scene()
-  const camera = new T.OrthographicCamera(-6.2, 6.2, 4.34, -4.34, 0.1, 70)
+  const camera = new T.OrthographicCamera(-6.2, 6.2, 6.2, -6.2, 0.1, 70)
   const env = studio()
   const room = listeningRoom()
   world.environment = env
@@ -365,65 +332,63 @@ export function createDeck(canvas: HTMLCanvasElement, control: HTMLDivElement, c
   const contact = (x: number, z: number, r: number, y = 0.004) => plane(root, ao, x, y, z, r, r)
   const face = (map: T.Texture) => new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false })
   const cx = -1.03
-  for (const x of [-4.16, 4.16])
-    for (const z of [-2.91, 2.91]) {
-      cylinder(root, rubber, x, -0.94, z, 0.48, 0.38)
-      cylinder(root, nickel, x, -0.92, z, 0.49, 0.085)
-      cylinder(root, shadow, x, -0.82, z, 0.5, 0.1)
-    }
   const cabinet = new T.Group()
   const standard = new T.Group()
   root.add(cabinet, standard)
-  const classic = new T.Group()
-  const modern = new T.Group()
-  root.add(classic, modern)
-  box(modern, shadow, 0, -0.63, 0, 9.86, 0.46, 7.26, 0.15)
+  const underside = new T.Group()
+  root.add(underside)
+  const bounce = new T.DirectionalLight(0xffe0b8, 1.55)
+  bounce.position.set(-6, -8, 4)
+  world.add(bounce)
+  const undersidePlate = steel(0x373737, 0.46, 0.58)
+  const base = box(underside, undersidePlate, 0, -0.036, 0, 9.54, 0.086, 6.94, 0.042)
+  base.castShadow = false
+  const vents = paint(1024, 544, (c) => {
+    for (const x of [55, 715]) {
+      for (let i = 0; i < 15; i++) {
+        const y = 91 + i * 25
+        c.fillStyle = '#807870'
+        c.beginPath()
+        c.roundRect(x, y, 254, 11, 5)
+        c.fill()
+        c.fillStyle = '#0b0a09'
+        c.beginPath()
+        c.roundRect(x, y + 2, 254, 10, 5)
+        c.fill()
+      }
+    }
+    c.fillStyle = '#131413'
+    c.fillRect(344, 172, 336, 200)
+    c.strokeStyle = '#ae9973'
+    c.lineWidth = 2
+    c.strokeRect(350, 178, 324, 188)
+    c.fillStyle = '#f0e4cb'
+    c.textAlign = 'center'
+    c.font = '900 62px Arial'
+    c.fillText('SIDE B', 512, 265)
+    c.font = 'bold 24px Arial'
+    c.fillText(cd ? 'C D   /   0 2' : 'T T   /   0 1', 512, 322)
+  })
+  plane(underside, face(vents), 0, -0.081, 0, 8.3, 4.41).rotation.x = Math.PI / 2
+  for (const x of [-4.13, 4.13])
+    for (const z of [-2.84, 2.84]) {
+      cylinder(underside, shadow, x, -0.125, z, 0.518, 0.12)
+      cylinder(underside, nickel, x, -0.198, z, 0.482, 0.042)
+      cylinder(underside, rubber, x, -0.275, z, 0.46, 0.133)
+      cylinder(underside, shadow, x, -0.346, z, 0.22, 0.01)
+      cylinder(underside, rubber, x, -0.35, z, 0.16, 0.014)
+    }
+  for (const x of [-3.08, 0, 3.08])
+    for (const z of [-3.2, 3.2]) {
+      cylinder(underside, nickel, x, -0.09, z, 0.083, 0.031)
+      box(underside, rubber, x, -0.108, z, 0.124, 0.009, 0.023, 0.004).rotation.y = x + z
+    }
+  box(standard, shadow, 0, -0.63, 0, 9.86, 0.46, 7.26, 0.15)
   box(root, rubber, 0, -0.46, 0, 9.96, 0.18, 7.36, 0.07)
   const plate = bright.clone()
   box(standard, plate, 0, -0.217, 0, 10, 0.434, 7.4, 0.08)
-  box(modern, nickel, 0, -0.403, 0, 9.97, 0.045, 7.37, 0.02)
-  const veneer = walnut()
-  const wood = new T.MeshStandardMaterial({
-    map: veneer,
-    bumpMap: veneer,
-    bumpScale: 0.012,
-    roughness: 0.46,
-    metalness: 0.02,
-  })
-  box(classic, wood, 0, -0.627, 0, 10.61, 1.12, 8.02, 0.08)
-  box(classic, brass, 0, -0.061, 0, 10.08, 0.046, 7.48, 0.02)
-  box(classic, rubber, 0, -1.214, 0, 10.37, 0.09, 7.78, 0.044)
-  box(classic, brass, 0, -1.145, 0, 10.6, 0.037, 8.025, 0.014)
-  box(classic, brass, -3.67, -0.61, 4.014, 2.04, 0.49, 0.049, 0.02)
-  box(classic, shadow, -3.67, -0.61, 4.046, 1.97, 0.423, 0.023, 0.008)
-  const badge = paint(512, 112, (c) => {
-    c.fillStyle = '#f3c989'
-    c.font = 'bold italic 76px Georgia'
-    c.fillText('Side B', 21, 80)
-    c.font = 'bold 29px Arial'
-    c.fillText(cd ? 'CD  120' : 'STEREO  76', 286, 72)
-  })
-  plane(classic, face(badge), -3.67, -0.61, 4.062, 1.9, 0.4).rotation.x = 0
-  box(classic, brass, 0.42, -0.6, 4.02, 2.96, 0.717, 0.074, 0.032)
-  plane(classic, face(meters()), 0.42, -0.6, 4.061, 2.89, 0.654).rotation.x = 0
-  const eq: T.Group[] = []
-  for (const x of [2.65, 3.39, 4.24]) {
-    const radius = x === 4.24 ? 0.316 : 0.22
-    cylinder(classic, shadow, x, -0.615, 4.033, radius + 0.044, 0.087).rotation.x = Math.PI / 2
-    cylinder(classic, brass, x, -0.615, 4.14, radius, 0.203).rotation.x = Math.PI / 2
-    cylinder(classic, nickel, x, -0.615, 4.245, radius * 0.88, 0.024).rotation.x = Math.PI / 2
-    const dial = new T.Group()
-    classic.add(dial)
-    dial.position.set(x, -0.615, 4.264)
-    box(dial, rubber, 0, radius * 0.57, 0, 0.044, radius * 0.64, 0.018, 0.004)
-    eq.push(dial)
-  }
-  for (const x of [-4.77, 4.77])
-    for (const z of [-3.47, 3.47]) {
-      cylinder(classic, brass, x, 0.008, z, 0.068, 0.023)
-      box(classic, shadow, x, 0.023, z, 0.1, 0.009, 0.016, 0.002).rotation.y = x * 0.15
-    }
-  const oak = varnish(walnut(true))
+  box(standard, nickel, 0, -0.403, 0, 9.97, 0.045, 7.37, 0.02)
+  const oak = varnish(woodGrain())
   const ebony = steel(0x11120d, 0.26, 0.44)
   const lacquered = steel(0x222827, 0.19, 0.56)
   const honey = new T.PointLight(0xffad36, 70, 7.7, 2)
@@ -557,7 +522,7 @@ export function createDeck(canvas: HTMLCanvasElement, control: HTMLDivElement, c
     c.font = 'bold 39px Arial'
     c.fillText(cd ? 'O P T I C A L' : 'D I R E C T   D R I V E', 3, 55)
   })
-  const tag = plane(modern, face(lettering), -3.47, -0.65, 3.636, 1.9, 0.33)
+  const tag = plane(standard, face(lettering), -3.47, -0.65, 3.636, 1.9, 0.33)
   tag.rotation.x = 0
   const radius = cd ? 2.99 : 3.32
   contact(cx, 0, 7.83)
@@ -586,6 +551,17 @@ export function createDeck(canvas: HTMLCanvasElement, control: HTMLDivElement, c
   const labelRadius = cd ? 1.32 : 1.08
   cylinder(disc, rubber, 0, 0.052, 0, labelRadius + 0.012, 0.013)
 
+  const labelWindow = new T.MeshBasicMaterial({ color: 0, opacity: 0, blending: T.NoBlending })
+  const label = mesh(
+    disc,
+    new T.RingGeometry(cd ? 0.345 : 0.115, labelRadius, 128),
+    labelWindow,
+    0,
+    0.066,
+    0,
+  )
+  label.rotation.x = -Math.PI / 2
+  label.castShadow = false
   let dirty = true
   if (cd) cylinder(disc, shadow, 0, 0.078, 0, 0.44, 0.056)
   cylinder(disc, chrome, 0, 0.09, 0, cd ? 0.34 : 0.114, 0.055)
@@ -686,17 +662,16 @@ export function createDeck(canvas: HTMLCanvasElement, control: HTMLDivElement, c
     box(ticks, markings, 4.09, 0.006, 0.17 + i * 0.245, i % 5 === 0 ? 0.208 : 0.11, 0.01, 0.023)
   const volumeKnob = knob(3.25, 2.93, 0.39)
   box(standard, shadow, 4.27, 0.032, 3.02, 0.55, 0.081, 0.36)
-  const button = box(modern, orange, 4.27, 0.097, 3.02, 0.47, 0.093, 0.283)
-  const rocker = box(classic, brass, 4.27, 0.114, 3.02, 0.46, 0.163, 0.262, 0.032)
+  const button = box(standard, orange, 4.27, 0.097, 3.02, 0.47, 0.093, 0.283)
   let previousFinish: Finish | undefined
   function changeFinish(finish: Finish) {
-    classic.visible = finish === 'Walnut'
     cabinet.visible = finish === 'Console'
-    modern.visible = !classic.visible && !cabinet.visible
     standard.visible = !cabinet.visible
     if (pipe) pipe.visible = standard.visible
     if (straight) straight.visible = cabinet.visible
     const warm = cabinet.visible
+    underside.position.y = warm ? -1.564 : -0.854
+    undersidePlate.color.set(warm ? 0x26241e : 0x373737)
     ticks.position.y = warm ? 0.041 : 0
     key.intensity = warm ? 0.94 : 2.25
     key.color.set(warm ? 0xffcc82 : 0xfff5df)
@@ -709,14 +684,14 @@ export function createDeck(canvas: HTMLCanvasElement, control: HTMLDivElement, c
     world.environmentIntensity = warm ? 1.28 : 1.1
     top.material = warm ? pressing : surface
     const silver = finish === 'Silver'
-    plate.color.set(silver ? 0xd1ccc2 : classic.visible ? 0x393633 : 0x262c35)
+    plate.color.set(silver ? 0xd1ccc2 : 0x262c35)
     plate.roughness = silver ? 0.42 : 0.54
-    ink.color.set(silver ? 0x181819 : classic.visible ? 0xe4be85 : 0xe6ebef)
+    ink.color.set(silver ? 0x181819 : 0xe6ebef)
     markings.color.set(silver ? 0x242426 : 0xdbd7c5)
-    nickel.color.set(classic.visible ? 0xebbc77 : warm ? 0x909f9e : 0xadacac)
+    nickel.color.set(warm ? 0x909f9e : 0xadacac)
     nickel.roughness = warm ? 0.18 : 0.27
     chrome.envMapIntensity = warm ? 2.35 : 1
-    chrome.color.set(classic.visible ? 0xffe3ba : warm ? 0xf7eee2 : 0xe6e6ec)
+    chrome.color.set(warm ? 0xf7eee2 : 0xe6e6ec)
     chrome.roughness = warm ? 0.085 : 0.15
     previousFinish = finish
     dirty = true
@@ -776,8 +751,9 @@ export function createDeck(canvas: HTMLCanvasElement, control: HTMLDivElement, c
     if (Math.abs(move - position) < 0.002) position = move
     played = progress
     for (const k of ['yaw', 'tilt'] as const) {
-      const diff = target[k] - view[k]
-      view[k] += reduced || Math.abs(diff) < 0.08 ? diff : diff * Math.min(1, dt * 22)
+      const diff = wrapAngle(target[k] - view[k])
+      view[k] =
+        reduced || Math.abs(diff) < 0.04 ? target[k] : wrapAngle(view[k] + diff * -Math.expm1(-dt * 16))
     }
     previousSettings = settings
     const { pitch, yaw, zoom } = positionControls(
@@ -795,7 +771,7 @@ export function createDeck(canvas: HTMLCanvasElement, control: HTMLDivElement, c
       .set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
       .multiplyScalar(23)
       .add(center)
-    camera.lookAt(center)
+    camera.rotation.set(-pitch, yaw, 0, 'YXZ')
     camera.zoom = zoom
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
@@ -809,12 +785,8 @@ export function createDeck(canvas: HTMLCanvasElement, control: HTMLDivElement, c
     halo.visible = playing
     speedKnob.rotation.y = settings.speed ? -0.91 : 0.91
     volumeKnob.rotation.y = (0.5 - settings.volume) * 4.68
-    eq[0].rotation.z = -settings.bass * 2.34
-    eq[1].rotation.z = -settings.treble * 2.34
-    eq[2].rotation.z = -settings.balance * 2.34
     slider.position.z = 1.39 - settings.pitch * 1.22
     button.position.y = playing ? 0.061 : 0.115
-    rocker.rotation.x = playing ? 0.31 : -0.31
     if (cue) cue.rotation.z = position * 0.39
     disc.position.y = 0.434 + dropping * 1.4
     indicator.color.set(playing ? 0xff5214 : 0x6b2810)

@@ -222,7 +222,51 @@ test('physical controls follow the rotating console and adjust the linked audio'
   await part('needle').press('ArrowRight')
   await expect(audio).toHaveJSProperty('paused', false)
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0.9)
-  await panel.getByRole('button', { name: 'Walnut' }).click()
-  await expect(panel).toHaveAttribute('data-finish', 'Walnut')
+  await panel.getByRole('button', { name: 'Graphite' }).click()
+  await expect(panel).toHaveAttribute('data-finish', 'Graphite')
   await expect(audio).toHaveJSProperty('paused', false)
+})
+
+test('Silver keeps the cartridge in front of the label and rotates underneath at a fixed scale', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.locator('.feature .spin-button').click()
+  const stage = page.locator('.deck-stage[data-mode=ready]')
+  const disc = stage.locator('.disc-grip')
+  const arm = stage.getByRole('button', { name: 'Tonearm' })
+  await expect(stage).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Deck finish' }).getByRole('button')).toHaveCount(3)
+  await page.getByRole('button', { name: 'Silver' }).click()
+  await stage.locator('[data-part=power]').click()
+  await expect(disc).toHaveAttribute('aria-pressed', 'true')
+  const size = async () => (await disc.boundingBox())?.width
+  const initial = await size()
+  const deck = (await stage.boundingBox())!
+  const drag = async (x: number, y: number, dx: number, dy: number) => {
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + dx, y + dy, { steps: 2 })
+    await page.mouse.up()
+  }
+  const tip = (await arm.boundingBox())!
+  const record = (await disc.boundingBox())!
+  const x = tip.x + tip.width / 2,
+    y = tip.y + tip.height / 2
+  await drag(x, y, record.x + record.width / 2 - x, record.y + record.height / 2 - y)
+  await drag(
+    deck.x + deck.width * 0.9,
+    deck.y + deck.height * 0.9,
+    -deck.width * 0.37,
+    -deck.height * 0.05,
+  )
+  await expect.poll(size).toBe(initial)
+  await expect(stage.locator('.disc-grip + canvas')).toBeVisible()
+  await drag(deck.x + deck.width * 0.05, deck.y + deck.height * 0.9, 0, -deck.height * 0.8)
+  await expect(arm).toBeHidden()
+  await expect(disc).toBeHidden()
+  await page.getByRole('button', { name: 'Overhead view' }).click()
+  await expect(arm).toBeVisible()
+  await expect.poll(size).toBe(initial)
 })

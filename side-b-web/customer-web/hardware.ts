@@ -34,6 +34,11 @@ export const consoleView = { yaw: 35, tilt: 48 }
 export const defaultView = (finish: Finish) => (finish === 'Console' ? consoleView : normalView)
 export type View = typeof normalView
 const radians = Math.PI / 180
+export const wrapAngle = (angle: number) => (((angle % 360) + 540) % 360) - 180
+
+export function turnDeck(start: View, dx: number, dy: number): View {
+  return { yaw: wrapAngle(start.yaw - dx * 145), tilt: wrapAngle(start.tilt + dy * 125) }
+}
 
 export function projectDeck(view: View, finish: Finish) {
   const pitch = view.tilt * radians
@@ -42,22 +47,16 @@ export function projectDeck(view: View, finish: Finish) {
     cx = Math.cos(yaw),
     sy = Math.sin(pitch),
     cy = Math.cos(pitch)
-  const w = finish === 'Console' ? 12.38 : finish === 'Walnut' ? 10.61 : 10
-  const d = finish === 'Console' ? 8.5 : finish === 'Walnut' ? 8.02 : 7.4
-  const zoom = Math.min(
-    1.084,
-    11.85 / (w * Math.abs(cx) + d * Math.abs(sx)),
-    8.18 / ((w * Math.abs(sx) + d * Math.abs(cx)) * sy + 2.26 * cy),
-  )
+  const zoom = finish === 'Console' ? 0.79 : 0.95
   function project(x: number, y: number, z: number) {
     return [
       50 + (100 * zoom * (x * cx - z * sx)) / 12.4,
-      50 - (100 * zoom * ((y + 0.175) * cy - (x * sx + z * cx) * sy)) / 8.68,
+      50 - (100 * zoom * ((y + 0.175) * cy - (x * sx + z * cx) * sy)) / 12.4,
     ]
   }
   function unproject(left: number, top: number, y: number) {
     const horizontal = ((left - 0.5) * 12.4) / zoom
-    const depth = (((top - 0.5) * 8.68) / zoom + (y + 0.175) * cy) / sy
+    const depth = (((top - 0.5) * 12.4) / zoom + (y + 0.175) * cy) / sy
     return [horizontal * cx + depth * sx, depth * cx - horizontal * sx]
   }
   return { pitch, yaw, zoom, project, unproject }
@@ -76,25 +75,28 @@ export function positionControls(
   const camera = projectDeck(view, finish)
   const { project, zoom } = camera
   const disc = stage.querySelector<HTMLElement>('.disc-grip')!
+  const elevation = Math.sin(camera.pitch)
+  stage.dataset.playable = String(elevation > 0.16)
+  disc.hidden = elevation <= 0
   const radius = cd ? 2.99 : 3.32
   const [left, top] = project(-1.03, 0.5 + drop, 0)
   Object.assign(disc.style, {
     left: left + '%',
     top: top + '%',
     width: ((radius * zoom) / 6.2) * 100 + '%',
-    height: ((radius * zoom * Math.sin(camera.pitch)) / 4.34) * 100 + '%',
+    height: ((radius * zoom * Math.max(0, elevation)) / 6.2) * 100 + '%',
   })
   disc.style.setProperty('--label-size', ((cd ? 1.32 : 1.08) / radius) * 100 + '%')
-  disc.style.setProperty('--tilt', String(Math.sin(camera.pitch)))
+  disc.style.setProperty('--tilt', String(Math.max(0, elevation)))
   disc.style.setProperty('--yaw', camera.yaw + 'rad')
   const angle = 0.05 - arm * (0.431 + 0.324 * progress)
   const positions: Record<Part, number[]> = {
     speed: [-4.27, 0.23, 2.91, 0.93],
     volume: [3.25, 0.23, 2.93, 1],
     power: [4.27, 0.14, 3.02, 0.74],
-    bass: [2.65, -0.615, 4.23, 0.68],
-    treble: [3.39, -0.615, 4.23, 0.68],
-    balance: [4.24, -0.615, 4.23, 0.8],
+    bass: [5.36, 0.33, -1.58, 0.81],
+    treble: [5.36, 0.33, -0.58, 0.81],
+    balance: [5.36, 0.33, 0.42, 0.81],
     pitch: [4.39, 0.24, 1.39 - pitch * 1.22, 0.63],
     cue: [3.56, 0.74, 0.35, 0.62],
     needle: cd
@@ -110,16 +112,13 @@ export function positionControls(
     positions.volume = [5.36, 0.41, -2.92, 1.15]
     positions.speed = [5.36, 0.41, 2.78, 1.15]
     positions.power = [5.36, 0.33, 1.43, 0.82]
-    positions.bass = [5.36, 0.33, -1.58, 0.81]
-    positions.treble = [5.36, 0.33, -0.58, 0.81]
-    positions.balance = [5.36, 0.33, 0.42, 0.81]
   }
   stage.querySelectorAll<HTMLButtonElement>('[data-part]').forEach((button) => {
     const part = button.dataset.part as Part
     const [x, y, z, size] = positions[part]
     const [px, py] = project(x, y, z)
-    const front = y < 0
-    button.hidden = front && (finish !== 'Walnut' || Math.cos(camera.yaw) < 0.23 || view.tilt > 75)
+    button.hidden =
+      elevation <= 0.16 || (finish !== 'Console' && ['bass', 'treble', 'balance'].includes(part))
     Object.assign(button.style, {
       left: px + '%',
       top: py + '%',
@@ -131,7 +130,7 @@ export function positionControls(
     if (!path) return
     const [[x, y], [a, b]] = coords
     const dx = a - x,
-      dy = (b - y) * 0.7
+      dy = b - y
     Object.assign(path.style, {
       left: x + '%',
       top: y + '%',
