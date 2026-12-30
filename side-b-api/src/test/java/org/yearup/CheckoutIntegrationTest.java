@@ -122,6 +122,64 @@ class CheckoutIntegrationTest {
     }
 
     @Test
+    void checkoutWithInvalidCodeLeavesNoInventoryEntry() {
+        carts.add(1, List.of(3), false);
+        var before = sql.queryForObject("SELECT COUNT(*) FROM inventory_activity", Integer.class);
+        assertThrows(IllegalArgumentException.class, () -> orders.checkout(1, "UNKNOWN", "bad-code"));
+        assertEquals(before, sql.queryForObject("SELECT COUNT(*) FROM inventory_activity", Integer.class));
+        assertEquals(1, products.getById(3).getStock());
+        assertEquals(1, carts.getByUserId(1).get(3).getQuantity());
+        assertTrue(orders.list(null).isEmpty());
+    }
+
+    @Test
+    void twoSubmissionsWithOneKeyUseOneOrder() throws Exception {
+        carts.add(1, List.of(3), false);
+        var gate = new CyclicBarrier(2);
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            Callable<Order> attempt = () -> {
+                gate.await(10, TimeUnit.SECONDS);
+                return orders.checkout(1, "", "double-click");
+            };
+            var first = pool.submit(attempt);
+            var second = pool.submit(attempt);
+            assertEquals(first.get(20, TimeUnit.SECONDS).orderId(), second.get(20, TimeUnit.SECONDS).orderId());
+            assertEquals(1, orders.list(null).size());
+            assertEquals(0, products.getById(3).getStock());
+            assertTrue(carts.getByUserId(1).getItems().isEmpty());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void shippedOrdersKeepTheirStockAndOriginalPrice() {
+        carts.add(1, List.of(3), false);
+        var order = orders.checkout(1, "", "shipment");
+        int id = order.orderId();
+        var oldPrice = order.items().get(0).salesPrice();
+        var product = products.getById(3);
+        product.setPrice(oldPrice.add(java.math.BigDecimal.ONE));
+        products.update(3, product);
+        try {
+            orders.change(2, id, Order.Status.PROCESSING, true);
+            orders.change(2, id, Order.Status.PACKED, true);
+            orders.change(2, id, Order.Status.SHIPPED, true);
+            assertThrows(IllegalStateException.class, () -> orders.change(1, id, Order.Status.CANCELLED, false));
+            var receipt = orders.get(id, 1);
+            assertEquals(oldPrice, receipt.items().get(0).salesPrice());
+            assertEquals(4, receipt.history().size());
+            assertEquals(Order.Status.SHIPPED, receipt.status());
+            assertEquals(0, products.getById(3).getStock());
+        } finally {
+            var latest = products.getById(3);
+            latest.setPrice(oldPrice);
+            products.update(3, latest);
+        }
+    }
+
+    @Test
     void searchAndUpdatesReachMysql() {
         assertEquals(63, products.search(null, null, null, null).size());
         assertEquals(9, products.search(1, null, null, "Rock").size());
