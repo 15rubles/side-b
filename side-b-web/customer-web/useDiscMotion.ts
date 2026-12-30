@@ -16,9 +16,9 @@ export function turnDelta(from: number, to: number) {
 
 function pointerAngle(e: PointerEvent<HTMLDivElement>) {
   const box = e.currentTarget.getBoundingClientRect()
-  const x = e.clientX - box.left - box.width / 2
-  const y = e.clientY - box.top - box.height / 2
-  return Math.hypot(x, y) < box.width * 0.08 ? null : (Math.atan2(y, x) * 180) / Math.PI
+  const x = (e.clientX - box.left) / box.width - 0.5
+  const y = (e.clientY - box.top) / box.height - 0.5
+  return Math.hypot(x, y) < 0.08 ? null : (Math.atan2(y, x) * 180) / Math.PI
 }
 
 type Grab = {
@@ -30,12 +30,16 @@ type Grab = {
   moved: boolean
 }
 
-export function useDiscMotion(productId: number, rpm: number) {
+export function useDiscMotion(
+  rpm: number,
+  running: boolean,
+  toggle: () => void,
+  scrub: (degrees: number) => void,
+) {
   const discRef = useRef<HTMLDivElement>(null)
   const grab = useRef<Grab | null>(null)
   const rotation = useRef(0)
   const speed = useRef(0)
-  const [running, setRunning] = useState(false)
   const [dragging, setDragging] = useState(false)
 
   function rotate(delta: number) {
@@ -52,23 +56,18 @@ export function useDiscMotion(productId: number, rpm: number) {
     if (element?.hasPointerCapture(held.id)) element.releasePointerCapture(held.id)
   }
 
-  function toggle() {
-    setRunning((wasRunning) => !wasRunning)
-  }
-
   useLayoutEffect(() => {
     const disc = discRef.current
     rotation.current = 0
     speed.current = 0
     rotate(0)
-    setRunning(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     const onBlur = () => cancelGrab(disc)
     window.addEventListener('blur', onBlur)
     return () => {
       window.removeEventListener('blur', onBlur)
       cancelGrab(disc)
     }
-  }, [productId])
+  }, [])
 
   useLayoutEffect(() => {
     if (dragging || (!running && !speed.current)) return
@@ -87,7 +86,7 @@ export function useDiscMotion(productId: number, rpm: number) {
       frame = requestAnimationFrame(tick)
     }
     return () => cancelAnimationFrame(frame)
-  }, [productId, running, dragging, rpm])
+  }, [running, dragging, rpm])
 
   const discProps: HTMLAttributes<HTMLDivElement> = {
     role: 'button',
@@ -120,6 +119,7 @@ export function useDiscMotion(productId: number, rpm: number) {
         const velocity = (delta * 1000) / Math.max(8, e.timeStamp - held.time)
         speed.current = Math.max(-1080, Math.min(1080, velocity))
         rotate(delta)
+        scrub(delta)
       } else speed.current = 0
       held.angle = angle
       held.time = e.timeStamp
@@ -145,7 +145,9 @@ export function useDiscMotion(productId: number, rpm: number) {
       if (grab.current) return
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
-        rotate(e.key === 'ArrowLeft' ? -15 : 15)
+        const delta = e.key === 'ArrowLeft' ? -15 : 15
+        rotate(delta)
+        scrub(delta)
       } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
         if (!e.repeat) toggle()
@@ -153,5 +155,5 @@ export function useDiscMotion(productId: number, rpm: number) {
     },
   }
 
-  return { discRef, discProps, running, dragging, toggle }
+  return { discRef, discProps, dragging }
 }
