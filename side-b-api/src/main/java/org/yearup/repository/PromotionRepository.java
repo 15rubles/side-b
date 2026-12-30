@@ -1,6 +1,7 @@
 package org.yearup.repository;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.yearup.models.Promotion;
@@ -25,13 +26,11 @@ public class PromotionRepository {
         );
     }
 
-    public Promotion find(String code) {
-        if (code == null || code.isBlank()) return new Promotion("", Promotion.Kind.ALL, 0, true);
+    public Optional<Promotion> find(String code) {
         return all()
             .stream()
             .filter(p -> p.code().equalsIgnoreCase(code.strip()))
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Unknown discount code"));
+            .findFirst();
     }
 
     public void save(Promotion promo) {

@@ -16,17 +16,15 @@ public class OrdersController {
 
     private final OrderService orders;
     private final ShoppingCartService carts;
-    private final AdminService store;
 
-    public OrdersController(OrderService orders, ShoppingCartService carts, AdminService store) {
+    public OrdersController(OrderService orders, ShoppingCartService carts) {
         this.orders = orders;
         this.carts = carts;
-        this.store = store;
     }
 
     @GetMapping("/quote")
     public Promotion.Quote quote(Principal me, @RequestParam(defaultValue = "") String promo) {
-        return store.quote(promo, carts.getByUserId(Integer.parseInt(me.getName())));
+        return orders.quote(promo, carts.getByUserId(Integer.parseInt(me.getName())));
     }
 
     @PostMapping

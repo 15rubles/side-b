@@ -2,7 +2,6 @@ package org.yearup.models;
 
 import java.math.*;
 import java.util.EnumMap;
-import java.util.function.Predicate;
 
 public record Promotion(String code, Kind kind, int percent, boolean active) {
     public record Quote(
@@ -14,15 +13,35 @@ public record Promotion(String code, Kind kind, int percent, boolean active) {
     ) {}
 
     public enum Kind {
-        ALL,
-        VINYL,
-        SHIPPING,
-        BUNDLE;
-
-        BigDecimal eligible(ShoppingCart cart) {
-            var lines = cart.getItems().values();
-            if (this == SHIPPING) return BigDecimal.ZERO;
-            if (this == BUNDLE) {
+        ALL {
+            @Override
+            BigDecimal eligible(ShoppingCart cart) {
+                return cart.getTotal();
+            }
+        },
+        VINYL {
+            @Override
+            BigDecimal eligible(ShoppingCart cart) {
+                return cart
+                    .getItems()
+                    .values()
+                    .stream()
+                    .filter(line -> line.getProduct().getSetupType() == Setup.VINYL)
+                    .map(ShoppingCartItem::getLineTotal)
+                    .reduce(BigDecimal::add)
+                    .orElseThrow(() -> new IllegalArgumentException("Add a vinyl record to use this code"));
+            }
+        },
+        SHIPPING {
+            @Override
+            BigDecimal eligible(ShoppingCart cart) {
+                return BigDecimal.ZERO;
+            }
+        },
+        BUNDLE {
+            @Override
+            BigDecimal eligible(ShoppingCart cart) {
+                var lines = cart.getItems().values();
                 if (
                     !Setup.compatible(lines.stream().map(ShoppingCartItem::getProduct).toList())
                 ) throw new IllegalArgumentException("A complete setup is required");
@@ -37,14 +56,9 @@ public record Promotion(String code, Kind kind, int percent, boolean active) {
                 }
                 return prices.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
             }
-            Predicate<ShoppingCartItem> applies = item ->
-                this == ALL || item.getProduct().getCategoryId() == 1;
-            return lines
-                .stream()
-                .filter(applies)
-                .map(ShoppingCartItem::getLineTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        }
+        };
+
+        abstract BigDecimal eligible(ShoppingCart cart);
     }
 
     public Quote price(ShoppingCart cart) {
@@ -52,9 +66,6 @@ public record Promotion(String code, Kind kind, int percent, boolean active) {
         if (!active) throw new IllegalArgumentException("That code is inactive");
         var subtotal = cart.getTotal();
         var eligible = kind.eligible(cart);
-        if (kind == Kind.VINYL && eligible.signum() == 0) throw new IllegalArgumentException(
-            "Add a vinyl record to use this code"
-        );
         var discount = eligible.multiply(BigDecimal.valueOf(percent, 2)).setScale(2, RoundingMode.HALF_UP);
         var shipping =
             kind == Kind.SHIPPING || subtotal.compareTo(BigDecimal.valueOf(100)) >= 0

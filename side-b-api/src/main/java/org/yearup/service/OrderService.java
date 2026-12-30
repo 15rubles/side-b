@@ -39,6 +39,13 @@ public class OrderService {
         this.events = events;
     }
 
+    public Promotion.Quote quote(String code, ShoppingCart cart) {
+        Promotion promotion = code == null || code.isBlank()
+            ? new Promotion("", Promotion.Kind.ALL, 0, true)
+            : promos.find(code).orElseThrow(() -> new IllegalArgumentException("Unknown discount code"));
+        return promotion.price(cart);
+    }
+
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Order checkout(int user, String code, String key) {
         if (key != null && (key.isBlank() || key.length() > 80)) throw new IllegalArgumentException(
@@ -58,7 +65,7 @@ public class OrderService {
             line.setQuantity(row.getQuantity());
             cart.add(line);
         }
-        var quote = promos.find(code).price(cart);
+        var quote = quote(code, cart);
         int id = orders.create(user, profiles.get(user), key, quote, cart);
         carts.deleteByUserId(user);
         events.changed();

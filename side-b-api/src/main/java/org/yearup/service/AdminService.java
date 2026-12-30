@@ -19,10 +19,6 @@ public class AdminService {
         this.events = events;
     }
 
-    public Promotion.Quote quote(String code, ShoppingCart cart) {
-        return promos.find(code).price(cart);
-    }
-
     public List<Promotion> promotions() {
         return promos.all();
     }

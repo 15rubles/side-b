@@ -51,6 +51,24 @@ class PromotionTest {
     }
 
     @Test
+    void shippingThresholdUsesTheOriginalSubtotal() {
+        add(1, 1, "100.00");
+        var welcome = new Promotion("WELCOME10", Promotion.Kind.ALL, 10, true);
+        assertEquals(new BigDecimal("90.00"), welcome.price(cart).total());
+        add(1, 1, "99.99");
+        assertEquals(new BigDecimal("94.99"), welcome.price(cart).total());
+    }
+
+    @Test
+    void aCdAloneQualifiesForNeitherSpecial() {
+        add(23, 2, "16.99");
+        for (var kind : java.util.List.of(Promotion.Kind.VINYL, Promotion.Kind.BUNDLE)) {
+            var promo = new Promotion("PROMO", kind, 15, true);
+            assertThrows(IllegalArgumentException.class, () -> promo.price(cart));
+        }
+    }
+
+    @Test
     void emptyCartsCannotCheckOut() {
         assertThrows(IllegalArgumentException.class, () ->
             new Promotion("", Promotion.Kind.ALL, 0, true).price(cart)
