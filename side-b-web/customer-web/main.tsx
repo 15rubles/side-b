@@ -6,6 +6,7 @@ import { Auth, Brand, Root, api, useData, useStore } from '../shared/store'
 import { type Cart, type Category, type Product } from '../shared/data'
 import { Catalog, Details, Builder } from './Shop'
 import { Bag, Orders, ProfilePage } from './Orders'
+import { PlayerProvider } from './Player'
 import './shop.css'
 
 export type Actions = {
@@ -251,6 +252,8 @@ function Storefront() {
 }
 createRoot(document.getElementById('root')!).render(
   <Root>
-    <Storefront />
+    <PlayerProvider>
+      <Storefront />
+    </PlayerProvider>
   </Root>,
 )

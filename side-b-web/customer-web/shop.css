@@ -877,10 +877,10 @@ footer .brand img {
     margin-top: 15px;
   }
   .display-art {
-    top: 8%;
+    top: max(64px, 16%);
     height: auto;
-    width: 49%;
-    right: 36%;
+    width: min(46%, 216px);
+    right: 38%;
   }
   .feature-copy {
     inset: 0 6% 6%;

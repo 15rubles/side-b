@@ -1,0 +1,280 @@
+.spin-button,
+.motor,
+.eject-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 13px 19px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 40px;
+  border: 1px solid #1a191743;
+}
+.spin-button:hover,
+.eject-button:hover {
+  background: white;
+}
+.feature .spin-button {
+  padding-block: 14px;
+}
+.tile .spin-button {
+  position: absolute;
+  left: 11px;
+  bottom: 11px;
+  height: 36px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 13px;
+  color: white;
+  background: #171614db;
+  border: 0;
+  box-shadow: 0 1px 6px #0002;
+}
+.tile .spin-button:hover,
+.tile .spin-button:focus-visible {
+  background: var(--orange);
+  color: #181714;
+}
+.tile .spin-button ~ .low {
+  top: 12px;
+  bottom: auto;
+}
+.listening-actions .track-detail {
+  min-width: 0;
+  flex: 1;
+}
+.deck-drop {
+  position: fixed;
+  z-index: 90;
+  bottom: 5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 2px dashed #ffffff98;
+  background: #171614f2;
+  color: white;
+  padding: 26px 38px;
+  box-shadow: 0 12px 32px #0003;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.deck-drop svg {
+  color: #ff653e;
+  pointer-events: none;
+}
+html:has(.player-panel[open]) {
+  overflow: hidden;
+}
+dialog.player-panel {
+  width: min(966px, 95vw);
+  max-width: none;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  color: #1a1917;
+  border-radius: 26px;
+  box-shadow: 0 28px 90px #100d0966;
+  overscroll-behavior: contain;
+}
+dialog.player-panel::backdrop {
+  background: #14110fc2;
+  backdrop-filter: blur(8px);
+}
+.player-inner {
+  padding: 0 3.6% 4.3%;
+}
+.player-header {
+  padding: 21px 0;
+}
+.player-header .row {
+  gap: 9px;
+}
+.eject-button {
+  font-size: 13px;
+  padding: 8px 14px;
+  border-color: var(--line);
+}
+.player-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(270px, 1fr);
+  align-items: center;
+  gap: 4.8%;
+}
+.player-machine {
+  min-width: 0;
+}
+.player-info {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.player-album {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.player-album .art {
+  width: 86px;
+  border-radius: 8px;
+  box-shadow: 0 6px 13px #2d21161f;
+  margin-bottom: 19px;
+}
+.player-album h2 {
+  font:
+    800 clamp(25px, 3vw, 34px)/1.06 'Manrope Variable',
+    var(--title);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.player-album p {
+  margin-top: 7px;
+  font-weight: 550;
+  color: var(--dim);
+}
+.player-controls {
+  margin-top: 23px;
+}
+.motor {
+  min-width: 110px;
+  background: var(--orange);
+  color: #171614;
+  border: none;
+}
+.motor:hover {
+  background: #ff6d46;
+}
+.player-speed {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 40px;
+  padding: 4px;
+  background: #eae8e2;
+}
+.player-speed span {
+  margin: 0 6px 0 9px;
+  color: #645f56;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  font-weight: 750;
+}
+.player-speed button {
+  border-radius: 22px;
+  min-width: 45px;
+  height: 36px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.player-speed button[aria-pressed='true'] {
+  background: #1a1917;
+  color: white;
+}
+.player-help {
+  color: var(--dim);
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 16px 0 24px;
+}
+@media (max-width: 1140px) {
+  .feature .track-feature span {
+    display: none;
+  }
+  .feature .track-feature {
+    padding: 13px;
+  }
+}
+@media (max-width: 900px) {
+  .feature .feature-actions .btn,
+  .feature .spin-button {
+    padding: 12px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .feature .track-feature {
+    padding: 10px;
+  }
+  .player-album {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 15px;
+  }
+  .player-album .art {
+    width: 66px;
+    flex-shrink: 0;
+    margin: 0;
+  }
+  .player-controls {
+    margin-top: 16px;
+  }
+  .player-help {
+    margin: 12px 0 16px;
+  }
+}
+@media (max-width: 730px) {
+  dialog.player-panel {
+    width: min(93vw, 465px);
+    border-radius: 21px;
+  }
+  .player-inner {
+    padding: 0 5% 5%;
+  }
+  .player-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 23px;
+  }
+  .player-header {
+    padding: 14px 0;
+  }
+  .player-album h2 {
+    font-size: 22px;
+  }
+  .player-album p {
+    margin-top: 3px;
+    font-size: 14px;
+  }
+  .player-album .art {
+    width: 53px;
+  }
+  .player-controls .motor {
+    min-width: 97px;
+    padding-inline: 12px;
+  }
+  .feature .feature-actions .btn svg {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .feature .feature-actions {
+    left: -4px;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .feature-actions .spin-button,
+  .feature-actions .track-feature {
+    background: #ffffffe6;
+    border: 0;
+    padding: 9px;
+    pointer-events: auto;
+    box-shadow: 0 2px 6px #0001;
+  }
+  .tile .spin-button {
+    left: 7px;
+    bottom: 7px;
+    padding: 0 9px;
+    gap: 4px;
+    height: 32px;
+    font-size: 12px;
+  }
+  .listening-actions .track-detail span {
+    display: none;
+  }
+}

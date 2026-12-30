@@ -17,6 +17,7 @@ import { Cover, useStore, useData } from '../shared/store'
 import { type Product, info, money, filterCatalog } from '../shared/data'
 import type { Actions } from './main'
 import { TrackLink } from './TrackLink'
+import { SpinButton, useSleeve } from './Player'
 
 const issues = [
   { cover: 'husky-partizan', year: '2025', tint: '#f6d3cb', label: '#fc2018' },
@@ -29,6 +30,7 @@ const sleeve = (cover: string) => cover + '-vinyl.jpg'
 
 function Feature({ products }: { products: Product[] }) {
   const [slide, setSlide] = useState(0)
+  const sleeveDrag = useSleeve()
   const available = issues.flatMap((issue) => {
     const product = products.find((p) => p.categoryId === 1 && p.imageUrl === sleeve(issue.cover))
     return product ? [{ ...issue, product }] : []
@@ -58,10 +60,17 @@ function Feature({ products }: { products: Product[] }) {
           <Link className="btn ink" to={to}>
             Shop record <ArrowUpRight size={19} />
           </Link>
+          <SpinButton product={product} />
           <TrackLink product={product} placement="feature" />
         </div>
       </div>
-      <Link to={to} className="display-art" aria-label={'View ' + title} key={'art' + issue.cover}>
+      <Link
+        to={to}
+        className="display-art"
+        aria-label={'View ' + title}
+        key={'art' + issue.cover}
+        {...sleeveDrag(product)}
+      >
         <div className="disc">
           <div className="disc-label">
             <b>SIDE B</b>
@@ -113,16 +122,18 @@ function HeartButton({ p, actions }: { p: Product; actions: Actions }) {
   )
 }
 function Card({ p, actions }: { p: Product; actions: Actions }) {
+  const sleeveDrag = useSleeve()
   const { artist, title } = info(p),
     href = '/product/' + p.productId
   const { busy } = useStore()
   return (
     <article className="product">
       <div className="tile">
-        <Link to={href}>
+        <Link to={href} {...sleeveDrag(p)}>
           <Cover file={p.imageUrl} alt={p.name} />
         </Link>
         <HeartButton p={p} actions={actions} />
+        <SpinButton product={p} />
         <TrackLink product={p} placement="tile" />
         {p.stock <= 5 && <b className="low">{p.stock ? p.stock + ' left' : 'Sold out'}</b>}
       </div>
@@ -401,7 +412,12 @@ export function Details(props: Actions) {
           <h1>{title}</h1>
           <h3>{artist}</h3>
           <p className="muted">{p.description}</p>
-          <TrackLink product={p} placement="detail" />
+          {(p.categoryId === 1 || p.categoryId === 2) && (
+            <div className="row listening-actions">
+              <SpinButton product={p} />
+              <TrackLink product={p} placement="detail" />
+            </div>
+          )}
           <div className="between">
             <h2>{money(p.price)}</h2>
             <span>{p.stock ? p.stock + ' in stock' : 'Sold out'}</span>
