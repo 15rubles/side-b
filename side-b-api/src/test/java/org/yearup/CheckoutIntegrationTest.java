@@ -181,7 +181,8 @@ class CheckoutIntegrationTest {
 
     @Test
     void searchAndUpdatesReachMysql() {
-        assertEquals(63, products.search(null, null, null, null).size());
+        assertEquals(75, products.search(null, null, null, null).size());
+        assertEquals(14, products.search(1, null, null, "Hip-Hop").size());
         assertEquals(9, products.search(1, null, null, "Rock").size());
         Product product = products.getById(3);
         product.setStock(17);
