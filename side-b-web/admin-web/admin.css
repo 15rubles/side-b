@@ -1,0 +1,248 @@
+:root {
+  color-scheme: dark;
+  color: #f8f7f4;
+  background: #151617;
+  --card: #202123;
+  --line: #353739;
+  --dim: #aaacae;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 20px;
+  gap: 20px;
+  border-right: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.sidebar .brand,
+.sidebar .eyebrow {
+  margin-left: 12px;
+}
+.sidebar .eyebrow {
+  font-size: 10px;
+  margin-top: 24px;
+}
+nav.stack {
+  gap: 5px;
+}
+nav a,
+.sidebar button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border-radius: 10px;
+  color: #c7c9ce;
+  font-size: 15px;
+  font-weight: 580;
+}
+nav a:hover,
+.sidebar button:hover {
+  background: #ffffff08;
+}
+.sidebar button {
+  margin-top: auto;
+}
+nav a.active {
+  background: #ff602022;
+  color: #ff875f;
+}
+.login-desk {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: 42px;
+  background: radial-gradient(ellipse at 50% 20%, #342822 0%, #141516 60%);
+}
+.login-desk form {
+  padding: 35px;
+  width: min(420px, 90vw);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.login-desk .brand {
+  justify-self: center;
+}
+main {
+  padding: 26px 4.5% 70px;
+  max-width: 1700px;
+  width: 100%;
+  margin: 0 auto;
+}
+.top {
+  font-size: 13px;
+  color: var(--dim);
+  padding-bottom: 21px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 35px;
+}
+h1 {
+  font-size: clamp(29px, 3.2vw, 52px);
+  margin: 0 0 32px;
+}
+h2 {
+  font-size: clamp(24px, 2.1vw, 35px);
+}
+.tiles,
+.pair,
+.queue {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tiles h2 {
+  margin-top: 12px;
+  letter-spacing: -0.05em;
+}
+.pair {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+section {
+  background: var(--card);
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  padding: 24px;
+  font-size: 14px;
+  min-width: 0;
+}
+section p {
+  color: var(--dim);
+  margin: 7px 0;
+}
+.listing {
+  padding: 14px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.listing:last-child {
+  border: none;
+}
+.listing strong,
+.warn {
+  color: #ff8863;
+}
+.listing .art {
+  width: 44px;
+  border-radius: 6px;
+}
+.tag {
+  background: #aeecca19;
+  color: #aeecca;
+  display: inline-flex;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.queue {
+  grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
+}
+main > .between > select {
+  width: 160px;
+}
+details summary {
+  cursor: pointer;
+  color: var(--dim);
+}
+.inventory > span,
+.inventory > b {
+  min-width: 80px;
+}
+.overlay {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0009;
+  backdrop-filter: blur(5px);
+}
+.overlay section {
+  width: min(94%, 520px);
+  max-height: 94vh;
+  overflow: auto;
+}
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--orange);
+}
+@media (max-width: 1050px) {
+  .layout {
+    display: block;
+  }
+  .sidebar {
+    position: relative;
+    height: auto;
+    padding: 18px 4.5%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--line);
+  }
+  .sidebar button {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .sidebar .eyebrow {
+    display: none;
+  }
+  nav.stack {
+    grid-column: 1/-1;
+    flex-direction: row;
+    overflow: auto;
+    white-space: nowrap;
+  }
+  .sidebar .brand {
+    margin: 0;
+  }
+  .sidebar nav a {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tiles,
+  .queue,
+  .pair {
+    gap: 10px;
+  }
+  section {
+    padding: 14px;
+  }
+  .inventory {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .inventory .grow {
+    width: 70%;
+  }
+  .inventory .icon {
+    margin-left: auto;
+  }
+  .listing {
+    font-size: 13px;
+  }
+  .listing .art {
+    width: 32px;
+  }
+  .btn {
+    padding: 10px 13px;
+  }
+}

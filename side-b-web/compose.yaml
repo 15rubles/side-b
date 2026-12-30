@@ -1,0 +1,20 @@
+name: side-b
+include:
+  - path: ../side-b-api/compose.yaml
+services:
+  storefront:
+    build: .
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SHOP_PORT:-3000}:80"
+  desk:
+    build: .
+    environment:
+      ENTRY: admin.html
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DESK_PORT:-3001}:80"
