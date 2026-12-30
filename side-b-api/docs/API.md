@@ -89,7 +89,7 @@ Created resources use 201. Catalog deletions return 204. Cart mutations return a
 
 Import [capstone-insomnia-collection.yaml](../insomnia/capstone-insomnia-collection.yaml) as one collection. Check the Base Environment and run **0 – Setup** first. Its scripts get fresh customer and staff tokens. Run folders in numerical order, preserving each request's order and the shared environment. Change `newUserName` to an unused value for every repeat. The request counts are 3, 16, 12, 12, 5 and 7 across the six folders.
 
-The runner writes sample data, changes profile and cart state, tests inventory updates and places an order. Request 2.12 restores Abbey Road to the course seed values. For a practice run isolated from the class store, launch a separate API from this repository in a new PowerShell window.
+The runner writes sample data, changes profile and cart state, tests inventory updates and places an order. Request 2.12 restores Abbey Road to the course seed values. For a practice run isolated from the class store, launch a separate API from the `side-b-api` folder in a new PowerShell window.
 
 ```powershell
 $env:MYSQL_PORT = '33307'

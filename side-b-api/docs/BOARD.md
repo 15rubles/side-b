@@ -1,6 +1,6 @@
 # SIDE B project board
 
-The API and web repositories share this local board. Each row describes a user story, its acceptance check and the component that owns it. The two required bug reports also live in `.github/capstone-issues`.
+The API and web apps share this board. Each row describes a user story, its acceptance check and the component that owns it. The two required bug reports also live in the [course issue templates](../../.github/capstone-issues).
 
 ## Done
 
@@ -22,7 +22,7 @@ The API and web repositories share this local board. Each row describes a user s
 ## Ready for review
 
 - Rehearse the ten-minute walkthrough. Choose one method to explain without notes.
-- Review the local repositories before any future GitHub publication. No repository or board is public yet.
+- Review the [GitHub Actions results](https://github.com/15rubles/side-b/actions) and the two required [bug reports](https://github.com/15rubles/side-b/issues?q=label%3Acapstone).
 
 ## Future versions in priority order
 

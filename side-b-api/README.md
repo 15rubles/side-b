@@ -8,7 +8,7 @@ A Spring MVC capstone for a record store. A customer can build a listening setup
 
 ## Start locally
 
-Use Docker Desktop with Linux containers and a recent Docker Compose v2 with `include` support. For the full demo, keep the folders `side-b-api` and `side-b-web` next to one another. Run **one** of the following from this repository.
+Use Docker Desktop with Linux containers and a recent Docker Compose v2 with `include` support. Run the commands below from the `side-b-api` directory. The [root guide](../README.md) covers one-command startup from the repository root.
 
 | Goal | Command |
 |---|---|
@@ -39,7 +39,7 @@ All three classroom accounts use `password`. Public registration creates custome
 | 4. Profile | One profile per user, created at registration | Editing the address uses the authenticated account ID |
 | 5. Checkout | Atomic stock adjustment, order, line items, history and cart clearing | Empty carts return 400. A stock conflict returns 409 and preserves the cart |
 
-The [two starter issues](.github/capstone-issues) and their [regression tests](src/test/java/org/yearup/service/ProductServiceTest.java) make the required fixes easy to review. The original course ZIP remains separate. This repository uses the Year Up Java starter, Record Shop sample data and an adapted copy of the course collection.
+The [two starter issues](../.github/capstone-issues) and their [regression tests](src/test/java/org/yearup/service/ProductServiceTest.java) make the required fixes easy to review. The original course ZIP remains separate. This repository uses the Year Up Java starter, Record Shop sample data and an adapted copy of the course collection.
 
 ## Why two people cannot buy the last copy
 
@@ -60,10 +60,10 @@ Run `node scripts/last-copy.mjs` with Node 22 and a running API to try it. The s
 ## Verify
 
 - Run `mvn clean verify` with Maven 3.9, a JDK supporting Java 17 and Docker running. The 25 JUnit cases include Mockito tests, an H2 repository test, and eight MySQL integration cases in a disposable Testcontainers database.
-- With the web repository beside this one, run `pwsh -NoProfile -File ../side-b-web/scripts/verify.ps1` using PowerShell 7, Node 22 and Docker. It builds the sites, exercises the collection with Node, runs Chromium and checks the two-buyer race. Its separate Compose project keeps QA data on separate ports and stops after testing.
+- Run `pwsh -NoProfile -File ../side-b-web/scripts/verify.ps1` using PowerShell 7, Node 22 and Docker. It builds the sites, exercises the collection with Node, runs Chromium and checks the two-buyer race. Its separate Compose project keeps QA data on separate ports and stops after testing.
 - For the classroom client, import the [Insomnia collection](insomnia/capstone-insomnia-collection.yaml), run Setup first, then phases 1 through 5 in order. [The API guide](docs/API.md) covers the environment, repeat runs and write effects.
 
-The local workflows in `.github/workflows` describe checks for a future GitHub repository. The bootstrap workflow creates the two course issues once on main or master. The verification workflow runs Maven and builds the image. Only a matching version tag (`v*`) triggers the registry publishing job.
+The [GitHub Actions workflows](../.github/workflows) verify both modules. The bootstrap workflow creates the two course issues once on main or master. The verification workflow runs Maven and builds the image. Only a matching version tag (`v*`) triggers the registry publishing job.
 
 ## Local configuration
 

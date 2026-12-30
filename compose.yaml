@@ -1,0 +1,3 @@
+name: side-b
+include:
+  - path: ./side-b-web/compose.yaml

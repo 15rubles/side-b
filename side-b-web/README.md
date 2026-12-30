@@ -6,7 +6,7 @@ Two React applications share one Spring MVC store. A shopper sees records, equip
 
 ## Run both sites
 
-Keep `side-b-api` next to this folder. Docker Compose v2 with `include` support loads its configuration and starts MySQL, the API and both Nginx sites.
+Run the commands below from `side-b-web`. See the [root guide](../README.md) for instructions from the repository root. Docker Compose v2 with `include` support loads its configuration and starts MySQL, the API and both Nginx sites.
 
 ```sh
 docker compose up -d --build --wait
@@ -61,7 +61,7 @@ The event contains only a refresh signal. Each tab requests fresh data with its 
 
 ## Verification
 
-Run `npm run lint`, `npm test` and `npm run build` for ESLint, five Vitest cases and a production build with TypeScript checking. To exercise the full stack from this folder use PowerShell 7, Node 22, Docker and the sibling API repository.
+Run `npm run lint`, `npm test` and `npm run build` for ESLint, five Vitest cases and a production build with TypeScript checking. To exercise the full stack from this folder use PowerShell 7, Node 22, Docker and the sibling `side-b-api` directory.
 
 ```powershell
 pwsh -NoProfile -File scripts/verify.ps1
