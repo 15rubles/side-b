@@ -129,7 +129,7 @@ export function useDiscMotion(
       if (!held || held.id !== e.pointerId) return
       grab.current = null
       setDragging(false)
-      if (!held.moved) toggle()
+      if (!held.moved && e.timeStamp - held.time < 280) toggle()
       if (e.timeStamp - held.time > 90) speed.current = 0
     },
     onPointerCancel(e) {

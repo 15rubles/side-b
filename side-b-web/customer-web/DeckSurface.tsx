@@ -1,27 +1,84 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type HTMLAttributes } from 'react'
 import { Box, Scan } from 'lucide-react'
 import { art, type Product } from '../shared/data'
+import { positionControls, defaultView } from './hardware'
+import { useHardware, type HardwareProps } from './useHardware'
 import './deck-surface.css'
 
-type Props = {
+function Pressing({ product }: { product: Product }) {
+  return (
+    <svg className="paper" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="99" fill="#e6c790" stroke="#684625" strokeWidth="2" />
+      <circle cx="100" cy="100" r="94" fill="none" stroke="#392514" strokeWidth="2.3" />
+      <g stroke="#4a321f" strokeWidth="1.2">
+        {Array.from({ length: 18 }, (_, i) => (
+          <path key={i} transform={'rotate(' + i * 20 + ' 100 100)'} d="M90 91L100 6" />
+        ))}
+      </g>
+      <circle cx="100" cy="100" r="17" fill="#e8ca94" stroke="#522c10" />
+      <text
+        x="54"
+        y="111"
+        fontFamily="Georgia"
+        fontWeight="bold"
+        fontSize="47"
+        fill="#221709"
+        textAnchor="middle"
+      >
+        A
+      </text>
+      <text x="146" y="101" textAnchor="middle" fontSize="9" fontWeight="800" fill="#281b0a">
+        SB {product.productId}
+      </text>
+      {Array.from({ length: 86 }, (_, i) => (
+        <circle
+          key={i}
+          cx={94 + (i % 13)}
+          cy={5 + (i % 4)}
+          r={0.35 + (i % 9) * 0.17}
+          fill="#312314"
+          opacity=".66"
+          transform={'rotate(' + i * 137 + ' 100 100)'}
+        />
+      ))}
+    </svg>
+  )
+}
+
+type Props = HardwareProps & {
   product: Product
-  running: boolean
+  hasAudio: boolean
   dragging: boolean
-  progress: number
   discRef: RefObject<HTMLDivElement | null>
   discProps: HTMLAttributes<HTMLDivElement>
 }
 
-export function DeckSurface({ product, running, dragging, progress, discRef, discProps }: Props) {
+export function DeckSurface(props: Props) {
+  const { product, finish, hasAudio, running, dragging, progress, discRef, discProps, settings } = props
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [overhead, setOverhead] = useState(false)
   const [mode, setMode] = useState<'loading' | 'ready' | 'fallback'>('loading')
-  const pose = useRef({ running, progress, overhead })
   const cd = product.categoryId === 2
+  const { view, overhead, buttons, stageProps, feedback, switchView } = useHardware(
+    props,
+    cd,
+    mode === 'ready',
+  )
+  const pose = useRef({ running, progress, view, finish, settings })
   const cover = art(product.imageUrl)
   useLayoutEffect(() => {
-    pose.current = { running, progress, overhead }
-  }, [running, progress, overhead])
+    pose.current = { running, progress, view, finish, settings }
+    if (mode === 'fallback')
+      positionControls(
+        canvas.current!.parentElement!,
+        overhead ? { yaw: 0, tilt: 90 } : defaultView(finish),
+        finish,
+        cd,
+        1,
+        0.19,
+        0,
+        0,
+      )
+  }, [running, progress, view, finish, settings, mode, cd, overhead])
   useEffect(() => {
     const el = canvas.current!
     const target = discRef.current!
@@ -50,7 +107,7 @@ export function DeckSurface({ product, running, dragging, progress, discRef, dis
         }
         function frame(t: number) {
           const p = pose.current
-          model!.draw(t, p.running, p.progress, p.overhead)
+          model!.draw(t, p.running, p.progress, p.view, p.finish, p.settings)
           id = requestAnimationFrame(frame)
         }
         frame(performance.now())
@@ -73,34 +130,57 @@ export function DeckSurface({ product, running, dragging, progress, discRef, dis
         data-cd={cd}
         data-dragging={dragging}
         data-top={overhead}
+        {...stageProps}
       >
         {mode === 'fallback' && (
           <img
             className="deck-static"
             alt=""
             draggable={false}
-            src={'/' + (cd ? 'cd' : 'vinyl') + (overhead ? '-top' : '') + '.webp'}
+            src={
+              '/' +
+              (finish === 'Silver' ? '' : finish.toLowerCase() + '-') +
+              (cd ? 'cd' : 'vinyl') +
+              (overhead ? '-top' : '') +
+              '.webp'
+            }
           />
         )}
         <canvas ref={canvas} aria-hidden="true" />
         <div ref={discRef} {...discProps} className="disc-grip">
           <div className="press-label">
-            <img src={cover} alt="" draggable={false} />
+            {finish === 'Console' && !cd ? (
+              <Pressing product={product} />
+            ) : (
+              <img src={cover} alt="" draggable={false} />
+            )}
           </div>
         </div>
+        <span data-grab="pitch" aria-hidden="true" />
+        <span data-grab="needle" aria-hidden="true" />
+        {buttons.map((button) => (
+          <button key={button['data-part']} type="button" className="deck-part" {...button} />
+        ))}
+        {feedback && <output className="deck-readout">{feedback}</output>}
       </div>
       {mode !== 'loading' && (
         <button
           className="deck-view"
           aria-label="Overhead view"
           aria-pressed={overhead}
-          onClick={() => setOverhead(!overhead)}
+          onClick={switchView}
         >
           {overhead ? <Box size={16} /> : <Scan size={16} />}
           {overhead ? '3D view' : 'Top view'}
         </button>
       )}
-      <span className="deck-instruction">Drag the disc to seek</span>
+      <span className="deck-instruction">
+        {hasAudio
+          ? 'Drag the disc to seek'
+          : mode === 'fallback'
+            ? 'Drag to spin by hand'
+            : 'Drag the deck or turn a dial'}
+      </span>
     </>
   )
 }

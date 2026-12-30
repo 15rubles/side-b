@@ -10,6 +10,9 @@
   font-weight: 550;
 }
 .deck-stage {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
   grid-column: 1/-1;
   position: relative;
   width: 100%;
@@ -18,6 +21,67 @@
   justify-self: center;
   isolation: isolate;
   margin-bottom: clamp(6px, 2.8vh, 36px);
+}
+.deck-stage:active {
+  cursor: grabbing;
+}
+.deck-stage [data-grab] {
+  position: absolute;
+  transform-origin: 0 50%;
+  height: max(14px, 4.8%);
+  cursor: grab;
+  touch-action: none;
+}
+.deck-stage [data-grab='pitch'] {
+  cursor: ns-resize;
+}
+.deck-stage [data-grab]:hover {
+  background: #ffcc8019;
+  border-radius: 99px;
+}
+.deck-stage[data-mode='loading'] .deck-part,
+.deck-stage .deck-part[hidden] {
+  display: none;
+}
+.deck-stage .deck-part {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  cursor: grab;
+  touch-action: none;
+  min-width: 16px;
+  background: none;
+}
+.deck-stage .deck-part[data-part='power'],
+.deck-stage .deck-part[data-part='cue'] {
+  cursor: pointer;
+}
+.deck-stage .deck-part[data-part='pitch'] {
+  cursor: ns-resize;
+}
+.deck-stage .deck-part:hover,
+.deck-stage .deck-part:focus-visible {
+  box-shadow:
+    0 0 0 1px #ffddaaab,
+    0 0 14px #fba4476b;
+}
+.deck-readout {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: #12100eed;
+  color: #fff2da;
+  padding: 7px 13px;
+  pointer-events: none;
+  white-space: nowrap;
+  border: 1px solid #ffffff29;
+  border-radius: 9px;
 }
 .deck-stage::before {
   content: '';
@@ -37,7 +101,6 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  transition: opacity 0.25s;
 }
 .deck-stage:not([data-mode='ready']) canvas {
   opacity: 0;
@@ -98,7 +161,29 @@
 .deck-stage[data-cd='true'] .press-label {
   mask-image: radial-gradient(circle closest-side, transparent 26%, #000 27%);
 }
-.disc-grip img {
+.player-panel[data-finish='Console'] .deck-stage[data-cd='false'] .disc-grip::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  width: 2.1%;
+  aspect-ratio: 0.72;
+  border-radius: 55% 55% 43% 43%;
+  transform: translate(-50%, -67%);
+  background: linear-gradient(
+    78deg,
+    #3a2b16,
+    #ded8c7 18%,
+    #8d9696 39%,
+    #ffffff 61%,
+    #b7a175 82%,
+    #644526
+  );
+  box-shadow: 1px 2px 3px #1e100b99;
+}
+.disc-grip img,
+.disc-grip .paper {
   width: 100%;
   height: 100%;
   object-fit: cover;

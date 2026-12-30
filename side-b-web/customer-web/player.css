@@ -94,6 +94,113 @@ dialog.player-panel {
   background: #120f0c;
   backdrop-filter: none;
 }
+.player-panel[data-finish='Console'] {
+  --accent: #ffb451;
+  background:
+    radial-gradient(ellipse 49% 50% at 19% 64%, #8a470f88, transparent 73%),
+    radial-gradient(ellipse 58% 64% at 21% 32%, #20352f, #101a18 66%, transparent 100%),
+    linear-gradient(145deg, #171f1c, #080d0c 82%);
+}
+.player-panel[data-finish='Console'] .deck-stage::before {
+  transform: rotate(19deg);
+  inset: 37% 7% 8% 6%;
+}
+.deck-finishes [data-swatch='Console'] i {
+  background: linear-gradient(125deg, #3d220b, #e7a557 32%, #96511a 60%, #17160e 62%);
+}
+.player-panel[data-finish='Walnut'] {
+  --accent: #eeaa60;
+  background:
+    radial-gradient(ellipse at 24% 34%, #835435 0%, #462d1c 28%, transparent 61%),
+    linear-gradient(136deg, #24150d, #130e0b 80%);
+}
+.player-panel[data-finish='Graphite'] {
+  --accent: #b4d1ef;
+  background: radial-gradient(ellipse at 23% 30%, #415365, #1c2128 49%, #0d1014 78%);
+}
+.deck-finishes {
+  display: flex;
+  border-radius: 100px;
+  background: #130f0c6b;
+  border: 1px solid #ffffff24;
+  padding: 4px;
+  gap: 2px;
+  margin-left: auto;
+}
+.deck-finishes button {
+  gap: 8px;
+  border-radius: 99px;
+  color: #e8e3da;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.deck-finishes button:hover {
+  background: #ffffff12;
+}
+.deck-finishes button[aria-pressed='true'] {
+  background: #faf3e6;
+  color: #241911;
+}
+.deck-finishes i {
+  display: block;
+  height: 17px;
+  width: 17px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #9996,
+    inset 0 0 2px #17151580;
+  background: linear-gradient(125deg, #9d9b99, #f9f5e9, #91908e);
+}
+.deck-finishes [data-swatch='Walnut'] i {
+  background: repeating-linear-gradient(155deg, #ac663b, #66351d 3px, #854a2b 5px);
+}
+.deck-finishes [data-swatch='Graphite'] i {
+  background: linear-gradient(145deg, #121319, #595e61, #1b1c26);
+}
+.player-header .eject-button {
+  margin-left: 5px;
+}
+@media (max-width: 780px) {
+  .deck-finishes button {
+    padding: 7px;
+  }
+  .deck-finishes button span {
+    display: none;
+  }
+  .player-header .eject-button {
+    margin-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  .player-panel .player-header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .player-panel .player-header .eyebrow {
+    padding: 0;
+    border: 0;
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+  .player-header .brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .player-header .deck-finishes button {
+    padding: 6px;
+  }
+  .player-header .deck-finishes i {
+    width: 16px;
+    height: 16px;
+  }
+  .player-panel .player-header {
+    gap: 6px;
+  }
+  .deck-finishes {
+    padding: 3px;
+  }
+}
 .player-inner {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -150,6 +257,16 @@ dialog.player-panel {
   display: flex;
   flex-direction: column;
   gap: clamp(17px, 3.4vh, 36px);
+}
+@media (min-width: 1041px) and (min-height: 761px) {
+  .player-panel[data-finish='Console'] .player-body {
+    grid-template-columns: minmax(0, 2.35fr) minmax(318px, 1fr);
+    gap: 3.6vw;
+  }
+  .player-panel[data-finish='Console'] .deck-stage {
+    width: 110%;
+    max-width: min(110%, calc((100dvh - 199px) * 10 / 7));
+  }
 }
 .player-album .art {
   width: clamp(130px, min(25vh, 16vw), 260px);
@@ -307,6 +424,48 @@ dialog.player-panel {
 .player-info .track-detail span {
   display: flex;
   flex-shrink: 0;
+}
+.player-info[data-audio='false'] .album-external {
+  border: 0;
+  padding: 0;
+}
+.player-info[data-audio='false'] .track-detail {
+  background: #fff8ed;
+  color: #211914;
+  font-size: 16px;
+  border-radius: 13px;
+  padding: 15px 17px;
+}
+.player-info[data-audio='false'] .track-detail:hover {
+  background: #ffefe0;
+}
+.player-info[data-audio='false'] .track-detail > svg {
+  color: #ba240d;
+}
+.player-info[data-audio='false'] .player-transport {
+  margin-top: -8px;
+}
+.player-info[data-audio='true'] .album-external {
+  order: 1;
+}
+.source-line button.spin-only {
+  color: #fff3e6;
+}
+.source-line button.spin-only svg {
+  color: var(--accent);
+}
+.player-transport small {
+  color: #f9c19a;
+  font-size: 12px;
+}
+@media (max-width: 740px), (max-height: 700px) {
+  .player-info[data-audio='false'] .track-detail {
+    padding: 11px 13px;
+    font-size: 14px;
+  }
+  .player-info[data-audio='false'] .player-transport {
+    margin: 0;
+  }
 }
 @media (max-width: 1040px), (max-height: 760px) {
   .player-inner {
