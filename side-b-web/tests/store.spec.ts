@@ -63,6 +63,32 @@ test('catalog, filters and mobile layout', async ({ page }) => {
   await page.getByLabel('Search records').press('Enter')
   await expect(page.getByText('Kind of Blue', { exact: true }).first()).toBeVisible()
 })
+test('individual YouTube links follow the featured record, cards and details', async ({ page }) => {
+  await page.goto('/')
+  const feature = page.locator('.track-feature')
+  const cards = page.locator('.product')
+  const husky = 'https://www.youtube.com/watch?v=Uqlgcv7aD5A'
+  const klass = 'https://www.youtube.com/watch?v=FfVB5_xfRs8'
+  await expect(feature).toHaveAccessibleName(/Колобок by Husky on YouTube/)
+  await expect(feature).toHaveAttribute('href', husky)
+  await expect(feature).toHaveAttribute('target', '_blank')
+  await expect(cards.first().locator('.track-tile')).toHaveAttribute('href', husky)
+  await page.getByLabel('Next record').click()
+  await expect(feature).toHaveAttribute('href', klass)
+  await expect(cards.nth(1).locator('.track-tile')).toHaveAttribute('href', klass)
+  await page.getByRole('link', { name: 'Shop record' }).click()
+  const detail = page.locator('.track-detail')
+  await expect(detail).toHaveAttribute('href', klass)
+  await expect(detail).toContainText('Сукины дети')
+  await page.getByRole('link', { name: 'CDs', exact: true }).click()
+  await expect(cards.first().locator('.track-tile')).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/,
+  )
+  await page.getByRole('link', { name: 'Equipment', exact: true }).click()
+  await expect(cards.first()).toBeVisible()
+  await expect(page.locator('.track-link')).toHaveCount(0)
+})
 test('purchase appears on desk, fulfillment and cancellation both propagate live', async ({
   page,
   browser,

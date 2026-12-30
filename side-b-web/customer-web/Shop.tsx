@@ -16,6 +16,7 @@ import {
 import { Cover, useStore, useData } from '../shared/store'
 import { type Product, info, money, filterCatalog } from '../shared/data'
 import type { Actions } from './main'
+import { TrackLink } from './TrackLink'
 
 const issues = [
   { cover: 'husky-partizan', year: '2025', tint: '#f6d3cb', label: '#fc2018' },
@@ -53,9 +54,12 @@ function Feature({ products }: { products: Product[] }) {
         <p>
           {artist} <span>·</span> {issue.year}
         </p>
-        <Link className="btn ink" to={to}>
-          Shop record <ArrowUpRight size={19} />
-        </Link>
+        <div className="row feature-actions">
+          <Link className="btn ink" to={to}>
+            Shop record <ArrowUpRight size={19} />
+          </Link>
+          <TrackLink product={product} placement="feature" />
+        </div>
       </div>
       <Link to={to} className="display-art" aria-label={'View ' + title} key={'art' + issue.cover}>
         <div className="disc">
@@ -119,6 +123,7 @@ function Card({ p, actions }: { p: Product; actions: Actions }) {
           <Cover file={p.imageUrl} alt={p.name} />
         </Link>
         <HeartButton p={p} actions={actions} />
+        <TrackLink product={p} placement="tile" />
         {p.stock <= 5 && <b className="low">{p.stock ? p.stock + ' left' : 'Sold out'}</b>}
       </div>
       <div className="card-title between">
@@ -396,6 +401,7 @@ export function Details(props: Actions) {
           <h1>{title}</h1>
           <h3>{artist}</h3>
           <p className="muted">{p.description}</p>
+          <TrackLink product={p} placement="detail" />
           <div className="between">
             <h2>{money(p.price)}</h2>
             <span>{p.stock ? p.stock + ' in stock' : 'Sold out'}</span>

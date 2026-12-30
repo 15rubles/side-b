@@ -204,9 +204,59 @@ dialog::backdrop {
 .feature-copy p span {
   margin: 0 5px;
 }
-.feature-copy .btn {
+.feature-actions {
   margin-top: clamp(21px, 2.2vw, 35px);
+}
+.feature-copy .btn {
   padding: 14px 24px;
+}
+.track-link,
+.track-link span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.track-link {
+  justify-content: center;
+  font-weight: 650;
+  font-size: 14px;
+  border-radius: 32px;
+}
+.track-link svg {
+  flex-shrink: 0;
+}
+.track-feature {
+  padding: 14px 18px;
+  border: 1px solid #1a191747;
+}
+.track-link:hover {
+  background: white;
+  color: #c00;
+}
+.track-tile {
+  position: absolute;
+  bottom: 11px;
+  right: 11px;
+  width: 36px;
+  height: 36px;
+  color: white;
+  background: #171614db;
+  box-shadow: 0 1px 6px #0002;
+}
+.track-tile:focus-visible {
+  outline-offset: 1px;
+}
+.track-detail {
+  border: 1px solid var(--line);
+  padding: 13px 17px;
+  gap: 11px;
+}
+.track-detail span {
+  margin-left: auto;
+  font-size: 13px;
+}
+.track-detail > svg {
+  color: #c00;
 }
 .display-art {
   position: absolute;
@@ -727,6 +777,14 @@ footer .brand img {
   }
 }
 @media (max-width: 800px) {
+  .feature-actions .btn,
+  .track-feature {
+    padding: 11px 14px;
+    font-size: 13px;
+  }
+  .track-feature span {
+    display: none;
+  }
   .grid-products {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -825,9 +883,12 @@ footer .brand img {
     right: 36%;
   }
   .feature-copy {
-    left: 6%;
-    top: auto;
-    bottom: 6%;
+    inset: 0 6% 6%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    pointer-events: none;
   }
   .feature-copy h1 {
     font-size: clamp(38px, 11vw, 56px);
@@ -841,6 +902,18 @@ footer .brand img {
   }
   .feature-copy .btn {
     display: none;
+  }
+  .feature-actions {
+    position: absolute;
+    top: 14px;
+    right: -4px;
+    margin: 0;
+    pointer-events: auto;
+  }
+  .track-feature {
+    padding: 9px;
+    background: #ffffffb0;
+    border: 0;
   }
   .feature-copy .eyebrow {
     font-size: 9px;
@@ -906,6 +979,12 @@ footer .brand img {
     height: 29px;
     top: 7px;
     right: 7px;
+  }
+  .track-tile {
+    width: 32px;
+    height: 32px;
+    right: 7px;
+    bottom: 7px;
   }
   .byline {
     font-size: 12px;
